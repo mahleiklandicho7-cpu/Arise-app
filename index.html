@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#020a14"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="ARISE"/>
+  <meta name="application-name" content="ARISE"/>
+  <meta name="description" content="Solo Leveling-style life tracker. Level up your sleep, workouts, habits and compete against your age group."/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
+  <title>ARISE — System Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: #020a14; overflow-x: hidden; }
+    body { font-family: "Rajdhani", sans-serif; color: #c8dde8; -webkit-font-smoothing: antialiased; }
+    #root { min-height: 100vh; }
+    input, textarea, select, button { font-family: inherit; }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: #020a14; }
+    ::-webkit-scrollbar-thumb { background: #0d2d3a; border-radius: 2px; }
+
+    /* ── Install overlay ── */
+    #install-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(2,10,20,0.96);
+      backdrop-filter: blur(16px);
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    #install-overlay.show { display: flex; }
+    #install-box {
+      background: linear-gradient(135deg, #040d1a, #071525);
+      border: 1px solid #00d4ff44;
+      border-radius: 18px;
+      padding: 28px 24px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 0 60px #00d4ff22;
+      position: relative;
+    }
+    #install-box::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #00d4ff00, #00d4ff, #00d4ff00);
+      border-radius: 18px 18px 0 0;
+    }
+    .install-title {
+      font-family: "Orbitron", monospace;
+      font-size: 22px; font-weight: 900;
+      color: #00d4ff; letter-spacing: 3px;
+      margin-bottom: 4px;
+    }
+    .install-sub {
+      font-size: 11px; letter-spacing: 2px;
+      color: #7aaabb; margin-bottom: 20px;
+    }
+    .install-steps { margin-bottom: 20px; }
+    .install-step {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid #0d2d3a;
+    }
+    .install-step:last-child { border-bottom: none; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #00d4ff18; border: 1px solid #00d4ff44;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #00d4ff;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .step-text { font-size: 13px; color: #c8dde8; line-height: 1.5; }
+    .step-text strong { color: #00d4ff; }
+    .step-icon { font-size: 16px; }
+    .install-btn-primary {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #00d4ff22, #00d4ff11);
+      border: 1px solid #00d4ff;
+      border-radius: 10px; cursor: pointer;
+      color: #00d4ff; font-size: 13px;
+      font-weight: 700; letter-spacing: 2px;
+      box-shadow: 0 0 20px #00d4ff22;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+    .install-btn-primary:hover { background: #00d4ff33; box-shadow: 0 0 30px #00d4ff44; }
+    .install-btn-secondary {
+      width: 100%; padding: 10px;
+      background: transparent; border: 1px solid #0d2d3a;
+      border-radius: 10px; cursor: pointer;
+      color: #3a6070; font-size: 12px; letter-spacing: 1px;
+    }
+    .tab-btns { display: flex; gap: 6px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1; padding: 7px;
+      background: transparent;
+      border: 1px solid #0d2d3a;
+      border-radius: 8px; cursor: pointer;
+      color: #3a6070; font-size: 11px; letter-spacing: 1px;
+      transition: all 0.18s;
+    }
+    .tab-btn.active {
+      background: #00d4ff18;
+      border-color: #00d4ff44;
+      color: #00d4ff;
+    }
+
+    /* ── Bottom install pill (after dismiss) ── */
+    #install-pill {
+      display: none;
+      position: fixed; bottom: 90px; left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #040d1a, #071525);
+      border: 1px solid #00d4ff44;
+      border-radius: 40px; padding: 9px 18px;
+      z-index: 9990; white-space: nowrap;
+      box-shadow: 0 0 24px #00d4ff22;
+      cursor: pointer;
+      color: #00d4ff; font-size: 12px;
+      font-weight: 700; letter-spacing: 1px;
+      gap: 8px; align-items: center;
+    }
+    #install-pill.show { display: flex; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- ── Install overlay ── -->
+<div id="install-overlay">
+  <div id="install-box">
+    <div class="install-title">ARISE</div>
+    <div class="install-sub">SYSTEM INTERFACE v4.0 · INSTALL GUIDE</div>
+
+    <!-- Platform tabs -->
+    <div class="tab-btns">
+      <button class="tab-btn" id="tab-android" onclick="showPlatform('android')">🤖 Android</button>
+      <button class="tab-btn" id="tab-iphone" onclick="showPlatform('iphone')">🍎 iPhone</button>
+      <button class="tab-btn" id="tab-desktop" onclick="showPlatform('desktop')">🖥️ Desktop</button>
+    </div>
+
+    <!-- Android steps -->
+    <div id="steps-android" class="install-steps" style="display:none">
+      <div class="install-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Open this page in <strong>Chrome</strong> on your Android device</div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">2</div>
+        <div class="step-text">Tap the <strong>⋮ three-dot menu</strong> in the top-right corner</div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong></div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">4</div>
+        <div class="step-text">Tap <strong>"Install"</strong> — ARISE appears in your app drawer ✓</div>
+      </div>
+      <button class="install-btn-primary" id="chrome-install-btn" style="display:none" onclick="triggerInstall()">
+        ⚡ INSTALL NOW
+      </button>
+    </div>
+
+    <!-- iPhone steps -->
+    <div id="steps-iphone" class="install-steps" style="display:none">
+      <div class="install-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Open this page in <strong>Safari</strong> (must be Safari, not Chrome)</div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">2</div>
+        <div class="step-text">Tap the <strong>Share button</strong> <span class="step-icon">⎙</span> at the bottom of Safari</div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Scroll down and tap <strong>"Add to Home Screen"</strong></div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">4</div>
+        <div class="step-text">Tap <strong>"Add"</strong> in the top-right — ARISE appears on your home screen ✓</div>
+      </div>
+    </div>
+
+    <!-- Desktop steps -->
+    <div id="steps-desktop" class="install-steps" style="display:none">
+      <div class="install-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Open this page in <strong>Chrome, Edge, or Brave</strong></div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">2</div>
+        <div class="step-text">Look for the <strong>install icon ⊕</strong> in the address bar (right side)</div>
+      </div>
+      <div class="install-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Click it and select <strong>"Install"</strong> — ARISE opens in its own window ✓</div>
+      </div>
+      <button class="install-btn-primary" id="desktop-install-btn" style="display:none" onclick="triggerInstall()">
+        ⚡ INSTALL NOW
+      </button>
+    </div>
+
+    <button class="install-btn-secondary" onclick="dismissInstall()">Continue in browser</button>
+  </div>
+</div>
+
+<!-- ── Bottom pill ── -->
+<div id="install-pill" onclick="showInstallOverlay()">
+  📲 Install ARISE as App
+</div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+// ─── Constants ────────────────────────────────────────────────
+const TABS      = ["Home","Sleep","Workout","Habits","Journal","Profile","Ranking"];
+const TAB_ICONS = ["◈","😴","⚔️","✅","📖","👤","🏆"];
+const XP_PER_LEVEL = 100;
+const STAT_KEYS = ["strength","endurance","intelligence","discipline","vitality"];
+const MOODS     = ["😞","😕","😐","🙂","😄"];
+const AVATARS   = ["⚔️","🗡️","🛡️","🏹","🔮","🥊","🦅","🐉","⚡","🌙","🔥","💎","🧬","🏋️","🥋","🚴"];
+const HABIT_ICONS = ["✨","🌅","🏃","💧","📚","🧘","🥗","🎯","💪","🧠","🛌","📵","✍️","🎸","🌿","☀️","🔥","⚡","🌊","🏋️"];
+const ACCENT_COLORS = ["#00d4ff","#ff6644","#44dd88","#aa44ff","#ff3399","#ffcc44","#00ffcc","#ff8800","#4488ff","#ff4444"];
+const TITLES = ["The Awakened","Shadow Monarch","Iron Will","Silent Hunter","Night Crawler","Eternal Grind","Apex Seeker","Lone Wolf","Rising Star","The Unstoppable"];
+const WTYPE_STAT = { Push:"strength",Pull:"strength",Legs:"strength",Cardio:"endurance",Core:"discipline","Full Body":"strength",Yoga:"vitality",HIIT:"endurance",Sport:"endurance",Custom:"discipline" };
+
+// ── Default workout types (user can add/remove) ──────────────
+const DEFAULT_WORKOUT_TYPES = ["Push","Pull","Legs","Cardio","Core","Full Body","Yoga","HIIT","Sport"];
+
+// ── Exercise stat benchmarks by age bracket ──────────────────
+// [min_age, max_age] → { bench1RM, squat1RM, deadlift1RM, pullups, pushups, mileTime(sec), vo2max }
+// Values are population median for untrained adults (kg for lifts)
+function getAgeBenchmarks(age, weightKg, sex) {
+  const w = weightKg || 75;
+  const isFemale = sex === "female";
+  const mf = isFemale ? 0.62 : 1; // female multiplier vs male median
+
+  // Base medians (male 75kg) — sourced from NSCA / ACE / CDC data
+  let bench, squat, deadlift, pullups, pushups, mileTime, vo2max, plankSec;
+
+  if (age < 20)      { bench=0.7; squat=0.85; deadlift=1.0; pullups=6;  pushups=28; mileTime=540; vo2max=48; plankSec=60; }
+  else if (age < 30) { bench=0.85;squat=1.0;  deadlift=1.2; pullups=8;  pushups=32; mileTime=510; vo2max=46; plankSec=75; }
+  else if (age < 40) { bench=0.80;squat=0.95; deadlift=1.1; pullups=7;  pushups=28; mileTime=530; vo2max=44; plankSec=70; }
+  else if (age < 50) { bench=0.70;squat=0.85; deadlift=1.0; pullups=5;  pushups=22; mileTime=570; vo2max=40; plankSec=60; }
+  else if (age < 60) { bench=0.60;squat=0.75; deadlift=0.85;pullups=4;  pushups=18; mileTime=610; vo2max=36; plankSec=50; }
+  else               { bench=0.50;squat=0.65; deadlift=0.70;pullups=2;  pushups=12; mileTime=660; vo2max=32; plankSec=40; }
+
+  return {
+    "Bench Press 1RM (kg)":  Math.round(bench * w * mf),
+    "Squat 1RM (kg)":        Math.round(squat * w * mf),
+    "Deadlift 1RM (kg)":     Math.round(deadlift * w * mf),
+    "Pull-ups (reps)":       Math.round(pullups * (isFemale ? 0.5 : 1)),
+    "Push-ups (reps)":       Math.round(pushups * mf),
+    "Mile Time (min)":       `${Math.floor(mileTime/60)}:${String(mileTime%60).padStart(2,"0")}`,
+    "VO2 Max":               Math.round(vo2max * mf),
+    "Plank (sec)":           Math.round(plankSec * mf),
+  };
+}
+
+// ── Percentile score vs benchmark ────────────────────────────
+function getPercentile(userVal, avgVal, higherIsBetter=true) {
+  if (!userVal || !avgVal) return null;
+  const ratio = userVal / avgVal;
+  if (higherIsBetter) {
+    if (ratio >= 2.0)  return { pct:99, label:"ELITE",   color:"#ff3355", rank:"S" };
+    if (ratio >= 1.5)  return { pct:95, label:"ADVANCED", color:"#ff9900", rank:"A" };
+    if (ratio >= 1.25) return { pct:85, label:"ABOVE AVG",color:"#aa44ff", rank:"B" };
+    if (ratio >= 1.0)  return { pct:60, label:"AVERAGE",  color:"#4499ff", rank:"C" };
+    if (ratio >= 0.75) return { pct:35, label:"BELOW AVG",color:"#44ddaa", rank:"D" };
+    return                     { pct:15, label:"BEGINNER", color:"#aaaaaa", rank:"E" };
+  } else {
+    // Lower is better (mile time)
+    if (ratio <= 0.7)  return { pct:99, label:"ELITE",    color:"#ff3355", rank:"S" };
+    if (ratio <= 0.82) return { pct:95, label:"ADVANCED",  color:"#ff9900", rank:"A" };
+    if (ratio <= 0.92) return { pct:85, label:"ABOVE AVG", color:"#aa44ff", rank:"B" };
+    if (ratio <= 1.0)  return { pct:60, label:"AVERAGE",   color:"#4499ff", rank:"C" };
+    if (ratio <= 1.15) return { pct:35, label:"BELOW AVG", color:"#44ddaa", rank:"D" };
+    return                    { pct:15,  label:"BEGINNER",  color:"#aaaaaa", rank:"E" };
+  }
+}
+
+function mileTimeToSec(str) {
+  // parse "8:30" or "530" (seconds) or number
+  if (!str) return null;
+  if (typeof str === "number") return str;
+  const parts = String(str).split(":");
+  if (parts.length === 2) return parseInt(parts[0])*60 + parseInt(parts[1]);
+  return parseInt(str) || null;
+}
+
+function getRank(level) {
+  if (level >= 50) return { rank:"S", color:"#ff3355" };
+  if (level >= 30) return { rank:"A", color:"#ff9900" };
+  if (level >= 20) return { rank:"B", color:"#aa44ff" };
+  if (level >= 10) return { rank:"C", color:"#4499ff" };
+  if (level >= 5)  return { rank:"D", color:"#44ddaa" };
+  return { rank:"E", color:"#aaaaaa" };
+}
+function today() {
+  return new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+}
+
+// ─── Default state ────────────────────────────────────────────
+const defaultProfile = {
+  name:"Hunter", avatar:"⚔️", title:"The Awakened", accentColor:"#00d4ff",
+  sleepGoalHours:8, sleepGoalBedtime:"23:00", sleepGoalWakeup:"07:00",
+  // Body stats
+  age:"", sex:"male", weightKg:"", heightCm:"", bodyFatPct:"",
+  fitnessGoal:"general", activityLevel:"moderate",
+  // Personal bests (for ranking)
+  pb: { benchKg:"", squatKg:"", deadliftKg:"", pullups:"", pushups:"", mileTime:"", vo2max:"", plankSec:"" },
+};
+
+const defaultState = {
+  level:1, xp:0,
+  stats:{ strength:12, endurance:8, intelligence:15, discipline:10, vitality:11 },
+  sleep:[], workouts:[],
+  customWorkoutTypes: [], // [{id, name, stat, icon}]
+  habits:[
+    { id:1, name:"Morning stretch",          streak:0, completedToday:false, stat:"vitality",     icon:"🌅" },
+    { id:2, name:"Read 20 min",              streak:0, completedToday:false, stat:"intelligence", icon:"📚" },
+    { id:3, name:"Drink 8 glasses of water", streak:0, completedToday:false, stat:"vitality",     icon:"💧" },
+    { id:4, name:"No phone 1hr before bed",  streak:0, completedToday:false, stat:"discipline",   icon:"📵" },
+  ],
+  journal:[], profile:defaultProfile, lastReset:today(),
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("arise_v4");
+    if (!raw) return defaultState;
+    const saved = JSON.parse(raw);
+    if (saved.lastReset !== today()) {
+      saved.habits = (saved.habits||[]).map(h=>({...h,completedToday:false}));
+      saved.lastReset = today();
+    }
+    return {
+      ...defaultState, ...saved,
+      profile:{ ...defaultProfile, ...(saved.profile||{}), pb:{ ...defaultProfile.pb, ...((saved.profile||{}).pb||{}) } },
+      customWorkoutTypes: saved.customWorkoutTypes||[],
+    };
+  } catch { return defaultState; }
+}
+function saveState(s) { try { localStorage.setItem("arise_v4",JSON.stringify(s)); } catch {} }
+
+// ─── Reducer ──────────────────────────────────────────────────
+function reducer(state, action) {
+  let next = { ...state };
+  let xpGain = 0, statGain = {};
+  switch (action.type) {
+
+    case "LOG_SLEEP":
+      xpGain = action.hours>=(state.profile.sleepGoalHours||8)?25:action.hours>=6?12:5;
+      statGain = { vitality:1 };
+      next.sleep = [...state.sleep,{ id:Date.now(),hours:action.hours,quality:action.quality,note:action.note,bedtime:action.bedtime,wakeup:action.wakeup,date:today() }];
+      break;
+    case "EDIT_SLEEP":
+      next.sleep = state.sleep.map(s=>s.id===action.id?{...s,hours:action.hours,quality:action.quality,note:action.note}:s);
+      break;
+    case "DELETE_SLEEP":
+      next.sleep = state.sleep.filter(s=>s.id!==action.id);
+      break;
+
+    case "LOG_WORKOUT": {
+      const allTypes = { ...WTYPE_STAT };
+      (state.customWorkoutTypes||[]).forEach(ct=>{ allTypes[ct.name]=ct.stat; });
+      xpGain = Math.round(action.duration*action.intensity*0.4);
+      statGain = { [allTypes[action.workoutType]||"discipline"]:1, ...(action.intensity>=4?{endurance:1}:{}) };
+      next.workouts = [...state.workouts,{
+        id:Date.now(), type:action.workoutType, duration:action.duration,
+        intensity:action.intensity, note:action.note, date:today(),
+        exercises:action.exercises||[],
+      }];
+      break;
+    }
+    case "EDIT_WORKOUT":
+      next.workouts = state.workouts.map(w=>w.id===action.id
+        ?{...w,type:action.wtype,duration:action.duration,intensity:action.intensity,note:action.note,exercises:action.exercises||w.exercises||[]}
+        :w);
+      break;
+    case "DELETE_WORKOUT":
+      next.workouts = state.workouts.filter(w=>w.id!==action.id);
+      break;
+
+    case "ADD_CUSTOM_TYPE":
+      next.customWorkoutTypes = [...(state.customWorkoutTypes||[]),{ id:Date.now(),name:action.name,stat:action.stat,icon:action.icon||"🏋️" }];
+      break;
+    case "DELETE_CUSTOM_TYPE":
+      next.customWorkoutTypes = (state.customWorkoutTypes||[]).filter(t=>t.id!==action.id);
+      break;
+
+    case "TOGGLE_HABIT":
+      next.habits = state.habits.map(h=>{
+        if(h.id!==action.id) return h;
+        const on=!h.completedToday;
+        if(on){xpGain+=15;statGain[h.stat]=(statGain[h.stat]||0)+1;}
+        return {...h,completedToday:on,streak:on?h.streak+1:Math.max(0,h.streak-1)};
+      });
+      break;
+    case "ADD_HABIT":
+      next.habits=[...state.habits,{id:Date.now(),name:action.name,streak:0,completedToday:false,stat:action.stat,icon:action.icon||"✨"}];
+      break;
+    case "EDIT_HABIT":
+      next.habits=state.habits.map(h=>h.id===action.id?{...h,name:action.name,stat:action.stat,icon:action.icon}:h);
+      break;
+    case "REMOVE_HABIT":
+      next.habits=state.habits.filter(h=>h.id!==action.id);
+      break;
+    case "REORDER_HABITS": {
+      const arr=[...state.habits]; const [mv]=arr.splice(action.fromIdx,1); arr.splice(action.toIdx,0,mv); next.habits=arr; break;
+    }
+
+    case "ADD_JOURNAL":
+      xpGain=10; statGain={intelligence:1};
+      next.journal=[...state.journal,{id:Date.now(),title:action.title,body:action.body,mood:action.mood,tags:action.tags||[],date:today()}];
+      break;
+    case "EDIT_JOURNAL":
+      next.journal=state.journal.map(j=>j.id===action.id?{...j,title:action.title,body:action.body,mood:action.mood,tags:action.tags||[]}:j);
+      break;
+    case "DELETE_JOURNAL":
+      next.journal=state.journal.filter(j=>j.id!==action.id);
+      break;
+
+    case "UPDATE_PROFILE":
+      next.profile={...state.profile,...action.updates};
+      break;
+    case "UPDATE_PB":
+      next.profile={...state.profile,pb:{...(state.profile.pb||{}),...action.updates}};
+      break;
+
+    default: return state;
+  }
+  if(xpGain>0){next.xp=next.xp+xpGain;next.level=Math.floor(next.xp/XP_PER_LEVEL)+1;}
+  if(Object.keys(statGain).length){const s={...next.stats};Object.entries(statGain).forEach(([k,v])=>{if(k in s)s[k]+=v;});next.stats=s;}
+  return next;
+}
+
+// ─── Style helpers ────────────────────────────────────────────
+const C = { bg:"#020a14",card:"#040d1a",card2:"#06111e",border:"#0d2d3a",dim:"#7aaabb",muted:"#3a6070",text:"#c8dde8" };
+const labelSt = { display:"block",fontSize:10,letterSpacing:2,color:C.dim,textTransform:"uppercase",marginBottom:6 };
+const inputSt = { width:"100%",background:"#070f18",border:`1px solid ${C.border}`,borderRadius:7,color:C.text,padding:"9px 12px",fontSize:13,marginBottom:12,outline:"none",fontFamily:"inherit" };
+const btnBase = { cursor:"pointer",borderRadius:7,padding:"6px 12px",fontSize:13,transition:"all .18s",fontFamily:"inherit",border:"none" };
+function actionBtn(color){ return { ...btnBase,width:"100%",padding:"11px",background:`linear-gradient(135deg,${color}22,${color}0d)`,border:`1px solid ${color}`,color,fontSize:12,letterSpacing:2,fontWeight:700,boxShadow:`0 0 14px ${color}22` }; }
+function ghostBtn(color="#00d4ff"){ return { ...btnBase,padding:"5px 12px",fontSize:11,letterSpacing:1,background:"transparent",border:`1px solid ${color}44`,color }; }
+function dangerBtn(){ return { ...btnBase,padding:"5px 10px",fontSize:11,background:"#ff446611",border:"1px solid #ff446633",color:"#ff7799" }; }
+
+// ─── Shared components ────────────────────────────────────────
+function Card({ color="#00d4ff",title,icon,children,style={} }) {
+  return (
+    <div style={{ background:C.card,border:`1px solid ${color}1a`,borderRadius:13,marginBottom:14,position:"relative",overflow:"hidden",...style }}>
+      <div style={{ position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,${color}00,${color}99,${color}00)` }}/>
+      {(title||icon)&&<div style={{ padding:"15px 18px 0",fontSize:10,letterSpacing:3,color,textTransform:"uppercase",opacity:.85,display:"flex",alignItems:"center",gap:7 }}>{icon&&<span style={{fontSize:15}}>{icon}</span>}{title}</div>}
+      <div style={{ padding:"14px 18px 18px" }}>{children}</div>
+    </div>
+  );
+}
+
+function StatBar({ label,value,max=60,color="#00d4ff" }) {
+  return (
+    <div style={{ marginBottom:9 }}>
+      <div style={{ display:"flex",justifyContent:"space-between",marginBottom:3 }}>
+        <span style={{ fontSize:10,letterSpacing:2,color:C.dim,textTransform:"uppercase" }}>{label}</span>
+        <span style={{ fontSize:12,color,fontFamily:"monospace",fontWeight:700 }}>{value}</span>
+      </div>
+      <div style={{ background:"#0a1a20",height:5,borderRadius:3,overflow:"hidden",border:`1px solid ${C.border}` }}>
+        <div style={{ height:"100%",width:`${Math.min(100,(value/max)*100)}%`,background:`linear-gradient(90deg,${color}88,${color})`,boxShadow:`0 0 7px ${color}88`,borderRadius:3,transition:"width .8s cubic-bezier(.22,1,.36,1)" }}/>
+      </div>
+    </div>
+  );
+}
+
+function XPBar({ xp,color }) {
+  const pct=(xp%XP_PER_LEVEL)/XP_PER_LEVEL*100;
+  return (
+    <div style={{ marginTop:10 }}>
+      <div style={{ display:"flex",justifyContent:"space-between",marginBottom:3 }}>
+        <span style={{ fontSize:9,letterSpacing:3,color:C.dim }}>EXPERIENCE</span>
+        <span style={{ fontSize:10,color,fontFamily:"monospace" }}>{xp%XP_PER_LEVEL}/{XP_PER_LEVEL} XP</span>
+      </div>
+      <div style={{ background:"#0a1a20",height:7,borderRadius:4,overflow:"hidden",border:`1px solid ${color}22` }}>
+        <div style={{ height:"100%",width:`${pct}%`,background:`linear-gradient(90deg,#0044ff,${color})`,boxShadow:`0 0 10px ${color}88`,borderRadius:4,transition:"width 1s cubic-bezier(.22,1,.36,1)" }}/>
+      </div>
+    </div>
+  );
+}
+
+function Empty({ text }) { return <div style={{ textAlign:"center",color:C.muted,padding:"18px 0",fontSize:12,fontStyle:"italic" }}>{text}</div>; }
+
+function Modal({ open,onClose,title,color="#00d4ff",children }) {
+  if (!open) return null;
+  return (
+    <div style={{ position:"fixed",inset:0,zIndex:500,display:"flex",alignItems:"flex-end" }} onClick={onClose}>
+      <div style={{ width:"100%",maxWidth:560,margin:"0 auto",background:"#030c18",border:`1px solid ${color}33`,borderRadius:"16px 16px 0 0",padding:22,maxHeight:"90vh",overflowY:"auto",boxShadow:`0 -8px 40px ${color}22` }} onClick={e=>e.stopPropagation()}>
+        <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18 }}>
+          <span style={{ fontSize:12,letterSpacing:3,color,textTransform:"uppercase" }}>{title}</span>
+          <button onClick={onClose} style={{ ...btnBase,color:C.muted,fontSize:20,padding:"0 4px",background:"none" }}>×</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Confirm({ open,message,onConfirm,onCancel }) {
+  if (!open) return null;
+  return (
+    <div style={{ position:"fixed",inset:0,zIndex:600,background:"#00000099",display:"flex",alignItems:"center",justifyContent:"center",padding:20 }}>
+      <div style={{ background:"#030c18",border:"1px solid #ff446644",borderRadius:14,padding:24,maxWidth:320,width:"100%" }}>
+        <div style={{ color:C.text,fontSize:14,marginBottom:20,lineHeight:1.6 }}>{message}</div>
+        <div style={{ display:"flex",gap:10 }}>
+          <button onClick={onCancel} style={{ ...ghostBtn(C.muted),flex:1,padding:"9px" }}>Cancel</button>
+          <button onClick={onConfirm} style={{ ...btnBase,flex:1,padding:"9px",background:"#ff446622",border:"1px solid #ff4466",color:"#ff7799",fontSize:13 }}>Delete</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Particles({ trigger,color="#00d4ff" }) {
+  const [pts,setPts]=useState([]);
+  useEffect(()=>{
+    if(!trigger)return;
+    setPts(Array.from({length:22},(_,i)=>({id:i,x:10+Math.random()*80,y:10+Math.random()*80,size:Math.random()*7+2,dur:Math.random()*1.5+.8,tx:(Math.random()-.5)*220,ty:-(Math.random()*200+60)})));
+    const t=setTimeout(()=>setPts([]),2800); return()=>clearTimeout(t);
+  },[trigger]);
+  if(!pts.length)return null;
+  return (
+    <div style={{ position:"fixed",inset:0,pointerEvents:"none",zIndex:9999 }}>
+      {pts.map(p=><div key={p.id} style={{ position:"absolute",left:`${p.x}%`,top:`${p.y}%`,width:p.size,height:p.size,borderRadius:"50%",background:color,"--tx":`${p.tx}px`,"--ty":`${p.ty}px`,animation:`particleFly ${p.dur}s ease-out forwards` }}/>)}
+    </div>
+  );
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────
+function Dashboard({ state,onTabChange }) {
+  const {level,xp,stats,profile}=state;
+  const {rank,color:rankColor}=getRank(level);
+  const accent=profile.accentColor||"#00d4ff";
+  const lastW=state.workouts[state.workouts.length-1];
+  const lastS=state.sleep[state.sleep.length-1];
+  const habDone=state.habits.filter(h=>h.completedToday).length;
+  const sleepGoal=profile.sleepGoalHours||8;
+  const sleepOk=lastS&&lastS.hours>=sleepGoal;
+
+  // BMI calc
+  let bmiDisplay=null;
+  if(profile.weightKg&&profile.heightCm){
+    const h=parseFloat(profile.heightCm)/100;
+    const bmi=(parseFloat(profile.weightKg)/(h*h)).toFixed(1);
+    bmiDisplay=bmi;
+  }
+
+  return (
+    <div>
+      <div style={{ background:`linear-gradient(135deg,#040d1a,#071525)`,border:`1px solid ${accent}33`,borderRadius:14,padding:20,marginBottom:12,position:"relative",overflow:"hidden" }}>
+        <div style={{ position:"absolute",top:0,right:-20,width:180,height:180,background:`radial-gradient(circle,${accent}0a 0%,transparent 70%)`,pointerEvents:"none" }}/>
+        <div style={{ position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,${accent}00,${accent}99,${accent}00)` }}/>
+        <div style={{ display:"flex",alignItems:"center",gap:16 }}>
+          <div style={{ width:66,height:66,borderRadius:"50%",background:`linear-gradient(135deg,#001a2e,#003055)`,border:`2px solid ${rankColor}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,boxShadow:`0 0 20px ${rankColor}55`,flexShrink:0 }}>{profile.avatar||"⚔️"}</div>
+          <div>
+            <div style={{ fontSize:10,letterSpacing:3,color:C.dim,marginBottom:1 }}>HUNTER PROFILE</div>
+            <div style={{ fontSize:20,fontWeight:900,color:"#e8f4ff",fontFamily:"'Orbitron',monospace",letterSpacing:1 }}>{profile.name||"PLAYER"}</div>
+            <div style={{ fontSize:11,color:accent,opacity:.7,marginBottom:4 }}>{profile.title||"The Awakened"}</div>
+            <div style={{ display:"flex",alignItems:"center",gap:8,flexWrap:"wrap" }}>
+              <span style={{ background:rankColor,color:"#000",padding:"2px 9px",borderRadius:4,fontSize:11,fontWeight:900,letterSpacing:2 }}>RANK {rank}</span>
+              <span style={{ color:accent,fontFamily:"monospace",fontSize:13 }}>Lv. {level}</span>
+              {profile.age&&<span style={{ color:C.dim,fontSize:11 }}>Age {profile.age}</span>}
+              {bmiDisplay&&<span style={{ color:C.dim,fontSize:11 }}>BMI {bmiDisplay}</span>}
+            </div>
+          </div>
+        </div>
+        <XPBar xp={xp} color={accent}/>
+      </div>
+
+      <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:9,marginBottom:12 }}>
+        {[
+          {icon:"😴",label:"Last Sleep",value:lastS?`${lastS.hours}h`:"—",sub:lastS?`Goal:${sleepGoal}h${sleepOk?" ✓":""}` :`Goal: ${sleepGoal}h`,color:"#8866ff",tab:1},
+          {icon:"⚔️",label:"Last Workout",value:lastW?lastW.type:"—",sub:lastW?`${lastW.duration}min`:"No session",color:"#ff6644",tab:2},
+          {icon:"✅",label:"Quests",value:`${habDone}/${state.habits.length}`,sub:"today",color:"#44dd88",tab:3},
+          {icon:"🏆",label:"Ranking",value:rank+"-Rank",sub:"vs your age group",color:"#ffcc44",tab:6},
+        ].map(s=>(
+          <button key={s.label} onClick={()=>onTabChange(s.tab)} style={{ background:C.card,border:`1px solid ${s.color}1a`,borderRadius:11,padding:13,cursor:"pointer",textAlign:"left",transition:"border-color .2s" }}
+            onMouseEnter={e=>e.currentTarget.style.borderColor=`${s.color}55`}
+            onMouseLeave={e=>e.currentTarget.style.borderColor=`${s.color}1a`}>
+            <div style={{ fontSize:20,marginBottom:4 }}>{s.icon}</div>
+            <div style={{ fontSize:9,letterSpacing:2,color:C.dim,textTransform:"uppercase" }}>{s.label}</div>
+            <div style={{ fontSize:17,color:s.color,fontWeight:700,marginTop:2,fontFamily:"monospace" }}>{s.value}</div>
+            <div style={{ fontSize:10,color:C.muted,marginTop:2 }}>{s.sub}</div>
+          </button>
+        ))}
+      </div>
+
+      <Card color={accent} title="Status Window" icon="◈">
+        <StatBar label="Strength"     value={stats.strength}     color="#ff4466"/>
+        <StatBar label="Endurance"    value={stats.endurance}    color="#ff8844"/>
+        <StatBar label="Intelligence" value={stats.intelligence} color="#44aaff"/>
+        <StatBar label="Discipline"   value={stats.discipline}   color="#aa44ff"/>
+        <StatBar label="Vitality"     value={stats.vitality}     color="#44dd88"/>
+      </Card>
+    </div>
+  );
+}
+
+// ─── SLEEP ────────────────────────────────────────────────────
+function Sleep({ state,dispatch }) {
+  const [hours,setHours]=useState(7);const [quality,setQuality]=useState(3);
+  const [note,setNote]=useState("");const [saved,setSaved]=useState(false);
+  const [bedtime,setBedtime]=useState(state.profile.sleepGoalBedtime||"23:00");
+  const [wakeup,setWakeup]=useState(state.profile.sleepGoalWakeup||"07:00");
+  const [editGoal,setEditGoal]=useState(false);
+  const [goalHrs,setGoalHrs]=useState(state.profile.sleepGoalHours||8);
+  const [goalBed,setGoalBed]=useState(state.profile.sleepGoalBedtime||"23:00");
+  const [goalWake,setGoalWake]=useState(state.profile.sleepGoalWakeup||"07:00");
+  const [editEntry,setEditEntry]=useState(null);const [confirm,setConfirm]=useState(null);
+  const sleepGoal=state.profile.sleepGoalHours||8;
+  const avg=state.sleep.length?(state.sleep.reduce((a,b)=>a+b.hours,0)/state.sleep.length).toFixed(1):"—";
+
+  function logSleep(){dispatch({type:"LOG_SLEEP",hours:parseFloat(hours),quality:parseInt(quality),note,bedtime,wakeup});setNote("");setSaved(true);setTimeout(()=>setSaved(false),1600);}
+  function saveGoal(){dispatch({type:"UPDATE_PROFILE",updates:{sleepGoalHours:parseFloat(goalHrs),sleepGoalBedtime:goalBed,sleepGoalWakeup:goalWake}});setEditGoal(false);}
+  function saveEdit(){dispatch({type:"EDIT_SLEEP",id:editEntry.id,hours:parseFloat(editEntry.hours),quality:editEntry.quality,note:editEntry.note});setEditEntry(null);}
+
+  return (
+    <div>
+      <Card color="#8866ff" title="Sleep Goal" icon="🎯">
+        <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between" }}>
+          <div style={{ display:"flex",gap:18 }}>
+            {[{v:sleepGoal+"h",l:"TARGET"},{v:state.profile.sleepGoalBedtime||"23:00",l:"BEDTIME"},{v:state.profile.sleepGoalWakeup||"07:00",l:"WAKEUP"}].map(x=>(
+              <div key={x.l}><div style={{fontSize:20,color:"#cc99ff",fontFamily:"monospace",fontWeight:900}}>{x.v}</div><div style={{fontSize:9,color:C.dim,letterSpacing:2}}>{x.l}</div></div>
+            ))}
+          </div>
+          <button onClick={()=>setEditGoal(true)} style={ghostBtn("#8866ff")}>Edit</button>
+        </div>
+      </Card>
+
+      <Card color="#8866ff" title="Log Sleep" icon="😴">
+        <label style={labelSt}>Hours Slept</label>
+        <div style={{ display:"flex",alignItems:"center",gap:12,marginBottom:13 }}>
+          <input type="range" min={1} max={12} step={0.5} value={hours} onChange={e=>setHours(e.target.value)} style={{ flex:1,accentColor:"#8866ff" }}/>
+          <span style={{ color:"#cc99ff",fontFamily:"monospace",fontSize:22,minWidth:44,textAlign:"right" }}>{hours}h</span>
+        </div>
+        <div style={{ display:"flex",gap:10,marginBottom:13 }}>
+          <div style={{flex:1}}><label style={labelSt}>Bedtime</label><input type="time" value={bedtime} onChange={e=>setBedtime(e.target.value)} style={inputSt}/></div>
+          <div style={{flex:1}}><label style={labelSt}>Wake-up</label><input type="time" value={wakeup} onChange={e=>setWakeup(e.target.value)} style={inputSt}/></div>
+        </div>
+        <label style={labelSt}>Quality</label>
+        <div style={{ display:"flex",gap:6,marginBottom:13 }}>
+          {[1,2,3,4,5].map(q=><button key={q} onClick={()=>setQuality(q)} style={{ ...btnBase,flex:1,background:quality>=q?"#8866ff33":"transparent",border:`1px solid ${quality>=q?"#8866ff":"#1a3040"}`,color:quality>=q?"#cc99ff":"#3a6070",fontSize:18,padding:"6px 0" }}>★</button>)}
+        </div>
+        <label style={labelSt}>Notes</label>
+        <textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="Dreams, how you feel…" style={{ ...inputSt,minHeight:55,resize:"vertical" }}/>
+        <button onClick={logSleep} style={actionBtn("#8866ff")}>{saved?"✓ LOGGED!":"▶ RECORD SLEEP"}</button>
+      </Card>
+
+      <Card color="#8866ff" title={`Sleep Log · Avg ${avg}h`} icon="📊">
+        {state.sleep.slice().reverse().map(s=>(
+          <div key={s.id} style={{ background:"#070f18",border:"1px solid #8866ff11",borderRadius:9,padding:"11px 13px",marginBottom:8 }}>
+            <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start" }}>
+              <div>
+                <span style={{ color:"#cc99ff",fontFamily:"monospace",fontSize:14,fontWeight:700 }}>{s.hours}h</span>
+                <span style={{ color:"#8866ff",fontSize:13,marginLeft:8 }}>{"★".repeat(s.quality)}</span>
+                {s.bedtime&&<span style={{ color:C.muted,fontSize:11,marginLeft:8 }}>{s.bedtime}→{s.wakeup}</span>}
+              </div>
+              <div style={{ display:"flex",gap:6 }}>
+                <button onClick={()=>setEditEntry({id:s.id,hours:s.hours,quality:s.quality,note:s.note||""})} style={ghostBtn("#8866ff")}>Edit</button>
+                <button onClick={()=>setConfirm(s.id)} style={dangerBtn()}>✕</button>
+              </div>
+            </div>
+            {s.note&&<div style={{ color:C.muted,fontSize:11,marginTop:5 }}>{s.note}</div>}
+            <div style={{ color:"#3a5060",fontSize:10,marginTop:4,fontFamily:"monospace" }}>{s.date}</div>
+          </div>
+        ))}
+        {!state.sleep.length&&<Empty text="No sleep logs yet."/>}
+      </Card>
+
+      <Modal open={!!editEntry} onClose={()=>setEditEntry(null)} title="Edit Sleep Entry" color="#8866ff">
+        {editEntry&&<>
+          <label style={labelSt}>Hours</label>
+          <div style={{ display:"flex",alignItems:"center",gap:12,marginBottom:13 }}>
+            <input type="range" min={1} max={12} step={0.5} value={editEntry.hours} onChange={e=>setEditEntry(p=>({...p,hours:e.target.value}))} style={{ flex:1,accentColor:"#8866ff" }}/>
+            <span style={{ color:"#cc99ff",fontFamily:"monospace",fontSize:20,minWidth:44 }}>{editEntry.hours}h</span>
+          </div>
+          <label style={labelSt}>Quality</label>
+          <div style={{ display:"flex",gap:6,marginBottom:13 }}>
+            {[1,2,3,4,5].map(q=><button key={q} onClick={()=>setEditEntry(p=>({...p,quality:q}))} style={{ ...btnBase,flex:1,background:editEntry.quality>=q?"#8866ff33":"transparent",border:`1px solid ${editEntry.quality>=q?"#8866ff":"#1a3040"}`,color:editEntry.quality>=q?"#cc99ff":"#3a6070",fontSize:18,padding:"6px 0" }}>★</button>)}
+          </div>
+          <label style={labelSt}>Notes</label>
+          <textarea value={editEntry.note} onChange={e=>setEditEntry(p=>({...p,note:e.target.value}))} style={{ ...inputSt,minHeight:55,resize:"vertical" }}/>
+          <button onClick={saveEdit} style={actionBtn("#8866ff")}>▶ SAVE CHANGES</button>
+        </>}
+      </Modal>
+
+      <Modal open={editGoal} onClose={()=>setEditGoal(false)} title="Edit Sleep Goal" color="#8866ff">
+        <label style={labelSt}>Target Hours</label>
+        <div style={{ display:"flex",alignItems:"center",gap:12,marginBottom:13 }}>
+          <input type="range" min={4} max={12} step={0.5} value={goalHrs} onChange={e=>setGoalHrs(e.target.value)} style={{ flex:1,accentColor:"#8866ff" }}/>
+          <span style={{ color:"#cc99ff",fontFamily:"monospace",fontSize:20,minWidth:44 }}>{goalHrs}h</span>
+        </div>
+        <div style={{ display:"flex",gap:10,marginBottom:13 }}>
+          <div style={{flex:1}}><label style={labelSt}>Bedtime Goal</label><input type="time" value={goalBed} onChange={e=>setGoalBed(e.target.value)} style={inputSt}/></div>
+          <div style={{flex:1}}><label style={labelSt}>Wake-up Goal</label><input type="time" value={goalWake} onChange={e=>setGoalWake(e.target.value)} style={inputSt}/></div>
+        </div>
+        <button onClick={saveGoal} style={actionBtn("#8866ff")}>▶ SET GOAL</button>
+      </Modal>
+
+      <Confirm open={!!confirm} message="Delete this sleep entry?" onConfirm={()=>{dispatch({type:"DELETE_SLEEP",id:confirm});setConfirm(null);}} onCancel={()=>setConfirm(null)}/>
+    </div>
+  );
+}
+
+// ─── Exercise row component ───────────────────────────────────
+function ExerciseRow({ ex, onChange, onRemove }) {
+  return (
+    <div style={{ background:"#06111e",border:"1px solid #0d2d3a",borderRadius:8,padding:"10px 12px",marginBottom:8 }}>
+      <div style={{ display:"flex",gap:8,alignItems:"center",marginBottom:8 }}>
+        <input value={ex.name} onChange={e=>onChange({...ex,name:e.target.value})} placeholder="Exercise name" style={{ ...inputSt,flex:1,marginBottom:0 }}/>
+        <button onClick={onRemove} style={{ ...dangerBtn(),padding:"5px 8px",flexShrink:0 }}>✕</button>
+      </div>
+      <div style={{ display:"flex",gap:6,flexWrap:"wrap" }}>
+        {["sets","reps","weightKg","distanceKm","durationMin","notes"].map(field=>{
+          const cfg = {
+            sets:     {label:"Sets",    type:"number",min:1,max:20,   placeholder:"3"},
+            reps:     {label:"Reps",    type:"number",min:1,max:200,  placeholder:"10"},
+            weightKg: {label:"Weight(kg)",type:"number",min:0,max:500,placeholder:"60"},
+            distanceKm:{label:"Dist(km)",type:"number",min:0,max:200, placeholder:"5"},
+            durationMin:{label:"Min",   type:"number",min:0,max:300,  placeholder:"30"},
+            notes:    {label:"Notes",   type:"text",                   placeholder:"e.g. RPE 8"},
+          }[field];
+          if(!cfg) return null;
+          return (
+            <div key={field} style={{ flex:field==="notes"?"1 1 100%":"1 1 calc(33% - 6px)",minWidth:field==="notes"?"100%":70 }}>
+              <label style={{ ...labelSt,marginBottom:3 }}>{cfg.label}</label>
+              <input type={cfg.type} min={cfg.min} max={cfg.max} placeholder={cfg.placeholder} value={ex[field]||""} onChange={e=>onChange({...ex,[field]:e.target.value})} style={{ ...inputSt,marginBottom:0,padding:"7px 10px",fontSize:12 }}/>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── WORKOUT ──────────────────────────────────────────────────
+function Workout({ state,dispatch }) {
+  const allTypes = [...DEFAULT_WORKOUT_TYPES,...(state.customWorkoutTypes||[]).map(t=>t.name)];
+  const [type,setType]=useState(allTypes[0]||"Push");
+  const [duration,setDuration]=useState(30);const [intensity,setIntensity]=useState(3);
+  const [note,setNote]=useState("");const [saved,setSaved]=useState(false);
+  const [exercises,setExercises]=useState([]);
+  const [editW,setEditW]=useState(null);const [confirm,setConfirm]=useState(null);
+  const [filterType,setFilterType]=useState("All");
+  const [showTypes,setShowTypes]=useState(false);
+  const [newTypeName,setNewTypeName]=useState("");const [newTypeStat,setNewTypeStat]=useState("strength");const [newTypeIcon,setNewTypeIcon]=useState("🏋️");
+  const [detailW,setDetailW]=useState(null);
+
+  function addExercise(){ setExercises(ex=>[...ex,{id:Date.now(),name:"",sets:"",reps:"",weightKg:"",distanceKm:"",durationMin:"",notes:""}]); }
+  function updateEx(id,data){ setExercises(ex=>ex.map(e=>e.id===id?data:e)); }
+  function removeEx(id){ setExercises(ex=>ex.filter(e=>e.id!==id)); }
+
+  function logWorkout(){
+    dispatch({type:"LOG_WORKOUT",workoutType:type,duration:parseInt(duration),intensity:parseInt(intensity),note,exercises:exercises.filter(e=>e.name.trim())});
+    setNote("");setExercises([]);setSaved(true);setTimeout(()=>setSaved(false),1600);
+  }
+
+  function addCustomType(){ if(!newTypeName.trim())return; dispatch({type:"ADD_CUSTOM_TYPE",name:newTypeName.trim(),stat:newTypeStat,icon:newTypeIcon}); setNewTypeName(""); }
+
+  const totalMin=state.workouts.reduce((a,w)=>a+w.duration,0);
+  const usedTypes=[...new Set(state.workouts.map(w=>w.type))];
+  const filtered=filterType==="All"?state.workouts:state.workouts.filter(w=>w.type===filterType);
+
+  // detail view
+  if(detailW){
+    const w=state.workouts.find(w=>w.id===detailW);
+    if(!w){setDetailW(null);return null;}
+    return (
+      <div>
+        <button onClick={()=>setDetailW(null)} style={{ ...btnBase,color:"#ff9977",marginBottom:14,fontSize:13,background:"none",padding:"4px 0" }}>← Back</button>
+        <Card color="#ff6644" title={w.type} icon="⚔️">
+          <div style={{ color:C.muted,fontSize:11,fontFamily:"monospace",marginBottom:10 }}>{w.date} · {w.duration}min · {"⚡".repeat(w.intensity)}</div>
+          {w.note&&<p style={{ color:C.dim,fontSize:13,marginBottom:12 }}>{w.note}</p>}
+          {(w.exercises||[]).length>0&&(
+            <div>
+              <div style={{ fontSize:10,letterSpacing:2,color:"#ff6644",marginBottom:10 }}>EXERCISES</div>
+              {w.exercises.map((ex,i)=>(
+                <div key={i} style={{ background:"#06111e",border:"1px solid #ff664411",borderRadius:8,padding:"10px 12px",marginBottom:8 }}>
+                  <div style={{ color:"#ff9977",fontWeight:700,fontSize:13,marginBottom:6 }}>{ex.name}</div>
+                  <div style={{ display:"flex",flexWrap:"wrap",gap:12 }}>
+                    {ex.sets&&<span style={{ fontSize:11,color:C.dim }}>Sets: <strong style={{color:C.text}}>{ex.sets}</strong></span>}
+                    {ex.reps&&<span style={{ fontSize:11,color:C.dim }}>Reps: <strong style={{color:C.text}}>{ex.reps}</strong></span>}
+                    {ex.weightKg&&<span style={{ fontSize:11,color:C.dim }}>Weight: <strong style={{color:C.text}}>{ex.weightKg}kg</strong></span>}
+                    {ex.distanceKm&&<span style={{ fontSize:11,color:C.dim }}>Distance: <strong style={{color:C.text}}>{ex.distanceKm}km</strong></span>}
+                    {ex.durationMin&&<span style={{ fontSize:11,color:C.dim }}>Time: <strong style={{color:C.text}}>{ex.durationMin}min</strong></span>}
+                    {ex.notes&&<span style={{ fontSize:11,color:C.muted }}>{ex.notes}</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {/* Workout type manager */}
+      <Card color="#ff6644" title="Workout Types" icon="🗂️">
+        <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:10 }}>
+          {DEFAULT_WORKOUT_TYPES.map(t=><span key={t} style={{ fontSize:11,padding:"3px 9px",borderRadius:6,background:"#ff664411",border:"1px solid #ff664422",color:C.muted }}>{t}</span>)}
+          {(state.customWorkoutTypes||[]).map(t=>(
+            <div key={t.id} style={{ display:"flex",alignItems:"center",gap:4,background:"#ff884422",border:"1px solid #ff884444",borderRadius:6,padding:"3px 9px" }}>
+              <span style={{ fontSize:11,color:"#ffaa77" }}>{t.icon} {t.name}</span>
+              <button onClick={()=>dispatch({type:"DELETE_CUSTOM_TYPE",id:t.id})} style={{ background:"none",border:"none",color:"#ff6644",cursor:"pointer",fontSize:13,padding:"0 2px" }}>×</button>
+            </div>
+          ))}
+        </div>
+        <button onClick={()=>setShowTypes(v=>!v)} style={{ ...ghostBtn("#ff6644"),width:"100%",marginTop:4 }}>{showTypes?"▲ Close":"+ Add Custom Type"}</button>
+        {showTypes&&(
+          <div style={{ marginTop:12,paddingTop:12,borderTop:`1px solid ${C.border}` }}>
+            <label style={labelSt}>Type Name</label>
+            <input value={newTypeName} onChange={e=>setNewTypeName(e.target.value)} placeholder="e.g. Calisthenics" style={inputSt}/>
+            <div style={{ display:"flex",gap:10 }}>
+              <div style={{flex:1}}>
+                <label style={labelSt}>Linked Stat</label>
+                <div style={{ display:"flex",flexWrap:"wrap",gap:4,marginBottom:12 }}>
+                  {STAT_KEYS.map(s=><button key={s} onClick={()=>setNewTypeStat(s)} style={{ ...btnBase,padding:"4px 8px",fontSize:11,background:newTypeStat===s?"#ff664433":"transparent",border:`1px solid ${newTypeStat===s?"#ff6644":"#1a3040"}`,color:newTypeStat===s?"#ff9977":"#3a6070" }}>{s}</button>)}
+                </div>
+              </div>
+              <div>
+                <label style={labelSt}>Icon</label>
+                <div style={{ display:"flex",gap:4,flexWrap:"wrap",marginBottom:12 }}>
+                  {["🏋️","🧗","⛹️","🤸","🚵","🏊","🤼","🥅","🎾","🧘","🚣","🏇","🤺","🥊","🏌️","⛷️"].map(ic=>(
+                    <button key={ic} onClick={()=>setNewTypeIcon(ic)} style={{ ...btnBase,fontSize:16,padding:"3px 5px",background:newTypeIcon===ic?"#ff664433":"transparent",border:`1px solid ${newTypeIcon===ic?"#ff6644":"#1a3040"}` }}>{ic}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <button onClick={addCustomType} style={actionBtn("#ff6644")}>+ CREATE TYPE</button>
+          </div>
+        )}
+      </Card>
+
+      {/* Log workout */}
+      <Card color="#ff6644" title="Log Workout" icon="⚔️">
+        <label style={labelSt}>Workout Type</label>
+        <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:13 }}>
+          {allTypes.map(t=><button key={t} onClick={()=>setType(t)} style={{ ...btnBase,background:type===t?"#ff664433":"transparent",border:`1px solid ${type===t?"#ff6644":"#1a3040"}`,color:type===t?"#ff9977":"#3a6070",padding:"5px 11px",fontSize:12 }}>{t}</button>)}
+        </div>
+        <label style={labelSt}>Duration</label>
+        <div style={{ display:"flex",alignItems:"center",gap:12,marginBottom:13 }}>
+          <input type="range" min={5} max={180} step={5} value={duration} onChange={e=>setDuration(e.target.value)} style={{ flex:1,accentColor:"#ff6644" }}/>
+          <span style={{ color:"#ff6644",fontFamily:"monospace",fontSize:20,minWidth:50 }}>{duration}m</span>
+        </div>
+        <label style={labelSt}>Intensity</label>
+        <div style={{ display:"flex",gap:6,marginBottom:13 }}>
+          {[1,2,3,4,5].map(q=><button key={q} onClick={()=>setIntensity(q)} style={{ ...btnBase,flex:1,background:intensity>=q?"#ff664433":"transparent",border:`1px solid ${intensity>=q?"#ff6644":"#1a3040"}`,color:intensity>=q?"#ff9977":"#3a6070",fontSize:16,padding:"6px 0" }}>⚡</button>)}
+        </div>
+        <label style={labelSt}>Session Notes</label>
+        <textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="How it felt, overall notes…" style={{ ...inputSt,minHeight:50,resize:"vertical" }}/>
+
+        {/* Exercise tracker */}
+        <div style={{ borderTop:`1px solid ${C.border}`,marginTop:4,paddingTop:14 }}>
+          <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10 }}>
+            <span style={{ fontSize:10,letterSpacing:2,color:"#ff6644",textTransform:"uppercase" }}>Exercises ({exercises.length})</span>
+            <button onClick={addExercise} style={{ ...ghostBtn("#ff6644"),padding:"4px 10px",fontSize:11 }}>+ Add Exercise</button>
+          </div>
+          {exercises.map(ex=><ExerciseRow key={ex.id} ex={ex} onChange={data=>updateEx(ex.id,data)} onRemove={()=>removeEx(ex.id)}/>)}
+        </div>
+
+        <button onClick={logWorkout} style={{ ...actionBtn("#ff6644"),marginTop:8 }}>{saved?"✓ QUEST COMPLETE!":"▶ LOG WORKOUT"}</button>
+      </Card>
+
+      {/* Combat log */}
+      <Card color="#ff6644" title={`Combat Log · ${state.workouts.length} sessions`} icon="📋">
+        <div style={{ display:"flex",gap:20,marginBottom:14 }}>
+          <div><div style={{fontSize:20,color:"#ff9977",fontFamily:"monospace",fontWeight:900}}>{state.workouts.length}</div><div style={{fontSize:9,color:C.dim,letterSpacing:2}}>SESSIONS</div></div>
+          <div><div style={{fontSize:20,color:"#ff7755",fontFamily:"monospace",fontWeight:900}}>{totalMin}</div><div style={{fontSize:9,color:C.dim,letterSpacing:2}}>TOTAL MIN</div></div>
+        </div>
+        {usedTypes.length>1&&(
+          <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+            {["All",...usedTypes].map(t=><button key={t} onClick={()=>setFilterType(t)} style={{ ...btnBase,padding:"3px 9px",fontSize:11,background:filterType===t?"#ff664422":"transparent",border:`1px solid ${filterType===t?"#ff6644":"#1a3040"}`,color:filterType===t?"#ff9977":"#3a6070" }}>{t}</button>)}
+          </div>
+        )}
+        {filtered.slice().reverse().map(w=>(
+          <div key={w.id} style={{ background:"#070f18",border:"1px solid #ff664411",borderRadius:9,padding:"11px 13px",marginBottom:8 }}>
+            <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start" }}>
+              <div style={{ cursor:"pointer" }} onClick={()=>setDetailW(w.id)}>
+                <span style={{ color:"#ff9977",fontSize:14,fontWeight:700 }}>{w.type}</span>
+                <span style={{ color:C.muted,fontSize:12,marginLeft:10 }}>{w.duration}min · {"⚡".repeat(w.intensity)}</span>
+                {(w.exercises||[]).length>0&&<span style={{ color:"#ff664466",fontSize:11,marginLeft:8 }}>{w.exercises.length} exercises</span>}
+              </div>
+              <div style={{ display:"flex",gap:6 }}>
+                <button onClick={()=>setEditW({id:w.id,type:w.type,duration:w.duration,intensity:w.intensity,note:w.note||"",exercises:w.exercises||[]})} style={ghostBtn("#ff6644")}>Edit</button>
+                <button onClick={()=>setConfirm(w.id)} style={dangerBtn()}>✕</button>
+              </div>
+            </div>
+            {w.note&&<div style={{ color:C.muted,fontSize:11,marginTop:5 }}>{w.note}</div>}
+            <div style={{ color:"#3a5060",fontSize:10,marginTop:4,fontFamily:"monospace" }}>{w.date}</div>
+          </div>
+        ))}
+        {!filtered.length&&<Empty text={filterType==="All"?"No workouts yet.":`No ${filterType} workouts logged.`}/>}
+      </Card>
+
+      <Modal open={!!editW} onClose={()=>setEditW(null)} title="Edit Workout" color="#ff6644">
+        {editW&&<>
+          <label style={labelSt}>Type</label>
+          <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:13 }}>
+            {allTypes.map(t=><button key={t} onClick={()=>setEditW(p=>({...p,type:t}))} style={{ ...btnBase,background:editW.type===t?"#ff664433":"transparent",border:`1px solid ${editW.type===t?"#ff6644":"#1a3040"}`,color:editW.type===t?"#ff9977":"#3a6070",padding:"5px 11px",fontSize:12 }}>{t}</button>)}
+          </div>
+          <label style={labelSt}>Duration</label>
+          <div style={{ display:"flex",alignItems:"center",gap:12,marginBottom:13 }}>
+            <input type="range" min={5} max={180} step={5} value={editW.duration} onChange={e=>setEditW(p=>({...p,duration:parseInt(e.target.value)}))} style={{ flex:1,accentColor:"#ff6644" }}/>
+            <span style={{ color:"#ff6644",fontFamily:"monospace",fontSize:20,minWidth:50 }}>{editW.duration}m</span>
+          </div>
+          <label style={labelSt}>Intensity</label>
+          <div style={{ display:"flex",gap:6,marginBottom:13 }}>
+            {[1,2,3,4,5].map(q=><button key={q} onClick={()=>setEditW(p=>({...p,intensity:q}))} style={{ ...btnBase,flex:1,background:editW.intensity>=q?"#ff664433":"transparent",border:`1px solid ${editW.intensity>=q?"#ff6644":"#1a3040"}`,color:editW.intensity>=q?"#ff9977":"#3a6070",fontSize:16,padding:"6px 0" }}>⚡</button>)}
+          </div>
+          <label style={labelSt}>Notes</label>
+          <textarea value={editW.note} onChange={e=>setEditW(p=>({...p,note:e.target.value}))} style={{ ...inputSt,minHeight:55,resize:"vertical" }}/>
+          <button onClick={()=>{dispatch({type:"EDIT_WORKOUT",id:editW.id,wtype:editW.type,duration:editW.duration,intensity:editW.intensity,note:editW.note,exercises:editW.exercises});setEditW(null);}} style={actionBtn("#ff6644")}>▶ SAVE CHANGES</button>
+        </>}
+      </Modal>
+      <Confirm open={!!confirm} message="Delete this workout?" onConfirm={()=>{dispatch({type:"DELETE_WORKOUT",id:confirm});setConfirm(null);}} onCancel={()=>setConfirm(null)}/>
+    </div>
+  );
+}
+
+// ─── HABITS ───────────────────────────────────────────────────
+function Habits({ state,dispatch }) {
+  const [newName,setNewName]=useState("");const [newStat,setNewStat]=useState("discipline");
+  const [newIcon,setNewIcon]=useState("✨");const [showAdd,setShowAdd]=useState(false);
+  const [editH,setEditH]=useState(null);const [confirm,setConfirm]=useState(null);
+  const [dragFrom,setDragFrom]=useState(null);
+  const done=state.habits.filter(h=>h.completedToday).length;
+  const allOk=done===state.habits.length&&state.habits.length>0;
+  function addHabit(){if(!newName.trim())return;dispatch({type:"ADD_HABIT",name:newName.trim(),stat:newStat,icon:newIcon});setNewName("");setShowAdd(false);}
+  function saveEdit(){dispatch({type:"EDIT_HABIT",...editH});setEditH(null);}
+  return (
+    <div>
+      {allOk&&<div style={{ background:"#0a2a1a",border:"1px solid #44dd8866",borderRadius:10,padding:"10px 16px",marginBottom:12,textAlign:"center",color:"#88ffbb",fontSize:12,letterSpacing:2 }}>✦ ALL DAILY QUESTS COMPLETE ✦</div>}
+      <Card color="#44dd88" title={`Daily Quests · ${done}/${state.habits.length}`} icon="✅">
+        {state.habits.map((h,idx)=>(
+          <div key={h.id} draggable onDragStart={()=>setDragFrom(idx)} onDragOver={e=>e.preventDefault()} onDrop={()=>{if(dragFrom!==null&&dragFrom!==idx)dispatch({type:"REORDER_HABITS",fromIdx:dragFrom,toIdx:idx});setDragFrom(null);}}
+            style={{ display:"flex",alignItems:"center",gap:10,padding:"10px 12px",borderRadius:9,marginBottom:7,background:h.completedToday?"#0a2a1a":"#070f18",border:`1px solid ${h.completedToday?"#44dd8855":"#0d2030"}`,transition:"all .25s",cursor:"grab" }}>
+            <span style={{ color:"#1a3040",fontSize:12 }}>⠿</span>
+            <button onClick={()=>dispatch({type:"TOGGLE_HABIT",id:h.id})} style={{ width:28,height:28,borderRadius:"50%",border:"none",background:h.completedToday?"#44dd88":"#0a1a20",cursor:"pointer",fontSize:14,boxShadow:h.completedToday?"0 0 10px #44dd8855":"none",flexShrink:0,transition:"all .25s" }}>{h.completedToday?"✓":"○"}</button>
+            <span style={{ fontSize:18 }}>{h.icon||"✨"}</span>
+            <div style={{ flex:1,minWidth:0 }}>
+              <div style={{ color:h.completedToday?"#88ffbb":"#7aaabb",fontSize:13,textDecoration:h.completedToday?"line-through":"none" }}>{h.name}</div>
+              <div style={{ color:"#3a6070",fontSize:10,marginTop:1 }}>🔥 {h.streak} streak · +{h.stat}</div>
+            </div>
+            <div style={{ display:"flex",gap:5,flexShrink:0 }}>
+              <button onClick={()=>setEditH({id:h.id,name:h.name,stat:h.stat,icon:h.icon||"✨"})} style={{ ...btnBase,background:"none",color:C.muted,fontSize:13,padding:"2px 6px" }}>✎</button>
+              <button onClick={()=>setConfirm(h.id)} style={{ ...btnBase,background:"none",color:"#ff446666",fontSize:15,padding:"2px 5px" }}>×</button>
+            </div>
+          </div>
+        ))}
+        {!state.habits.length&&<Empty text="No daily quests. Add one below."/>}
+        <button onClick={()=>setShowAdd(v=>!v)} style={{ ...actionBtn("#44dd88"),marginTop:8 }}>{showAdd?"▲ COLLAPSE":"+ ADD QUEST"}</button>
+        {showAdd&&(
+          <div style={{ marginTop:14,borderTop:`1px solid ${C.border}`,paddingTop:14 }}>
+            <label style={labelSt}>Quest Name</label>
+            <input value={newName} onChange={e=>setNewName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addHabit()} placeholder="e.g. Meditate 10 min" style={inputSt}/>
+            <label style={labelSt}>Icon</label>
+            <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+              {HABIT_ICONS.map(ic=><button key={ic} onClick={()=>setNewIcon(ic)} style={{ ...btnBase,fontSize:18,padding:"4px 6px",background:newIcon===ic?"#44dd8833":"transparent",border:`1px solid ${newIcon===ic?"#44dd88":"#1a3040"}` }}>{ic}</button>)}
+            </div>
+            <label style={labelSt}>Linked Stat</label>
+            <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+              {STAT_KEYS.map(s=><button key={s} onClick={()=>setNewStat(s)} style={{ ...btnBase,padding:"4px 10px",fontSize:11,background:newStat===s?"#44dd8833":"transparent",border:`1px solid ${newStat===s?"#44dd88":"#1a3040"}`,color:newStat===s?"#88ffbb":"#3a6070" }}>{s}</button>)}
+            </div>
+            <button onClick={addHabit} style={actionBtn("#44dd88")}>+ CONFIRM QUEST</button>
+          </div>
+        )}
+      </Card>
+      <Modal open={!!editH} onClose={()=>setEditH(null)} title="Edit Quest" color="#44dd88">
+        {editH&&<>
+          <label style={labelSt}>Quest Name</label>
+          <input value={editH.name} onChange={e=>setEditH(p=>({...p,name:e.target.value}))} style={inputSt}/>
+          <label style={labelSt}>Icon</label>
+          <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+            {HABIT_ICONS.map(ic=><button key={ic} onClick={()=>setEditH(p=>({...p,icon:ic}))} style={{ ...btnBase,fontSize:18,padding:"4px 6px",background:editH.icon===ic?"#44dd8833":"transparent",border:`1px solid ${editH.icon===ic?"#44dd88":"#1a3040"}` }}>{ic}</button>)}
+          </div>
+          <label style={labelSt}>Linked Stat</label>
+          <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+            {STAT_KEYS.map(s=><button key={s} onClick={()=>setEditH(p=>({...p,stat:s}))} style={{ ...btnBase,padding:"4px 10px",fontSize:11,background:editH.stat===s?"#44dd8833":"transparent",border:`1px solid ${editH.stat===s?"#44dd88":"#1a3040"}`,color:editH.stat===s?"#88ffbb":"#3a6070" }}>{s}</button>)}
+          </div>
+          <button onClick={saveEdit} style={actionBtn("#44dd88")}>▶ SAVE QUEST</button>
+        </>}
+      </Modal>
+      <Confirm open={!!confirm} message="Remove this habit?" onConfirm={()=>{dispatch({type:"REMOVE_HABIT",id:confirm});setConfirm(null);}} onCancel={()=>setConfirm(null)}/>
+    </div>
+  );
+}
+
+// ─── JOURNAL ──────────────────────────────────────────────────
+function Journal({ state,dispatch }) {
+  const [title,setTitle]=useState("");const [body,setBody]=useState("");
+  const [mood,setMood]=useState(3);const [tags,setTags]=useState("");
+  const [saved,setSaved]=useState(false);const [detail,setDetail]=useState(null);
+  const [editJ,setEditJ]=useState(null);const [confirm,setConfirm]=useState(null);
+  const [filter,setFilter]=useState("All");
+  function saveEntry(){if(!body.trim())return;const tl=tags.split(",").map(t=>t.trim()).filter(Boolean);dispatch({type:"ADD_JOURNAL",title:title||"Untitled Entry",body,mood,tags:tl});setTitle("");setBody("");setMood(3);setTags("");setSaved(true);setTimeout(()=>setSaved(false),1600);}
+  function saveEdit(){const tl=editJ.tags.split(",").map(t=>t.trim()).filter(Boolean);dispatch({type:"EDIT_JOURNAL",id:editJ.id,title:editJ.title,body:editJ.body,mood:editJ.mood,tags:tl});setEditJ(null);}
+  const allTags=[...new Set(state.journal.flatMap(j=>j.tags||[]))];
+  const filtered=filter==="All"?state.journal:state.journal.filter(j=>(j.tags||[]).includes(filter));
+  if(detail){
+    const j=state.journal.find(j=>j.id===detail);
+    if(!j){setDetail(null);return null;}
+    return (
+      <div>
+        <button onClick={()=>setDetail(null)} style={{ ...btnBase,color:"#00d4ff",marginBottom:14,fontSize:13,background:"none",padding:"4px 0" }}>← Back</button>
+        <Card color="#ffcc44" title={j.title} icon={MOODS[j.mood-1]}>
+          <div style={{ color:"#3a5060",fontSize:11,fontFamily:"monospace",marginBottom:10 }}>{j.date}</div>
+          {(j.tags||[]).length>0&&<div style={{ marginBottom:12 }}>{j.tags.map(t=><span key={t} style={{ fontSize:10,padding:"2px 8px",borderRadius:10,background:"#ffcc4422",border:"1px solid #ffcc4444",color:"#ffcc44",marginRight:4 }}>{t}</span>)}</div>}
+          <p style={{ color:C.text,lineHeight:1.75,whiteSpace:"pre-wrap",fontSize:14 }}>{j.body}</p>
+          <div style={{ display:"flex",gap:8,marginTop:18 }}>
+            <button onClick={()=>{setEditJ({id:j.id,title:j.title,body:j.body,mood:j.mood,tags:(j.tags||[]).join(", ")});setDetail(null);}} style={{ ...ghostBtn("#ffcc44"),flex:1,padding:"9px" }}>✎ Edit</button>
+            <button onClick={()=>{setConfirm(j.id);setDetail(null);}} style={{ ...dangerBtn(),flex:1,padding:"9px" }}>✕ Delete</button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <Card color="#ffcc44" title="New Entry" icon="📖">
+        <label style={labelSt}>Title</label>
+        <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Entry title…" style={inputSt}/>
+        <label style={labelSt}>Mood</label>
+        <div style={{ display:"flex",gap:6,marginBottom:13 }}>
+          {MOODS.map((m,i)=><button key={i} onClick={()=>setMood(i+1)} style={{ ...btnBase,flex:1,fontSize:22,background:mood===i+1?"#ffcc4422":"transparent",border:`1px solid ${mood===i+1?"#ffcc44":"#1a3040"}`,padding:"6px 0" }}>{m}</button>)}
+        </div>
+        <label style={labelSt}>Entry</label>
+        <textarea value={body} onChange={e=>setBody(e.target.value)} placeholder="Write your thoughts, reflections, victories…" style={{ ...inputSt,minHeight:120,resize:"vertical" }}/>
+        <label style={labelSt}>Tags (comma separated)</label>
+        <input value={tags} onChange={e=>setTags(e.target.value)} placeholder="e.g. focus, win, rest" style={inputSt}/>
+        <button onClick={saveEntry} style={actionBtn("#ffcc44")}>{saved?"✓ ENTRY SAVED!":"▶ SAVE ENTRY"}</button>
+      </Card>
+      <Card color="#ffcc44" title="Memory Log" icon="📚">
+        {allTags.length>0&&(
+          <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+            {["All",...allTags].map(t=><button key={t} onClick={()=>setFilter(t)} style={{ ...btnBase,padding:"3px 9px",fontSize:11,background:filter===t?"#ffcc4422":"transparent",border:`1px solid ${filter===t?"#ffcc44":"#1a3040"}`,color:filter===t?"#ffe088":"#3a6070" }}>{t}</button>)}
+          </div>
+        )}
+        {filtered.slice().reverse().map(j=>(
+          <div key={j.id} onClick={()=>setDetail(j.id)} style={{ background:"#070f18",border:"1px solid #ffcc4411",borderRadius:9,padding:"11px 13px",marginBottom:8,cursor:"pointer" }}>
+            <div style={{ display:"flex",justifyContent:"space-between" }}>
+              <span style={{ color:"#ffe088",fontWeight:700,fontSize:13 }}>{j.title}</span>
+              <span style={{ fontSize:18 }}>{MOODS[(j.mood||3)-1]}</span>
+            </div>
+            <div style={{ color:"#3a5060",fontSize:10,fontFamily:"monospace",marginTop:3 }}>{j.date}</div>
+            {(j.tags||[]).length>0&&<div style={{ marginTop:5 }}>{j.tags.map(t=><span key={t} style={{ fontSize:10,padding:"2px 7px",borderRadius:10,background:"#ffcc4411",border:"1px solid #ffcc4433",color:"#ffcc44",marginRight:4 }}>{t}</span>)}</div>}
+            <div style={{ color:C.muted,fontSize:12,marginTop:5 }}>{j.body.slice(0,80)}{j.body.length>80?"…":""}</div>
+          </div>
+        ))}
+        {!filtered.length&&<Empty text="No entries yet. Begin your chronicle."/>}
+      </Card>
+      <Modal open={!!editJ} onClose={()=>setEditJ(null)} title="Edit Entry" color="#ffcc44">
+        {editJ&&<>
+          <label style={labelSt}>Title</label>
+          <input value={editJ.title} onChange={e=>setEditJ(p=>({...p,title:e.target.value}))} style={inputSt}/>
+          <label style={labelSt}>Mood</label>
+          <div style={{ display:"flex",gap:6,marginBottom:13 }}>
+            {MOODS.map((m,i)=><button key={i} onClick={()=>setEditJ(p=>({...p,mood:i+1}))} style={{ ...btnBase,flex:1,fontSize:22,background:editJ.mood===i+1?"#ffcc4422":"transparent",border:`1px solid ${editJ.mood===i+1?"#ffcc44":"#1a3040"}`,padding:"6px 0" }}>{m}</button>)}
+          </div>
+          <label style={labelSt}>Entry</label>
+          <textarea value={editJ.body} onChange={e=>setEditJ(p=>({...p,body:e.target.value}))} style={{ ...inputSt,minHeight:120,resize:"vertical" }}/>
+          <label style={labelSt}>Tags</label>
+          <input value={editJ.tags} onChange={e=>setEditJ(p=>({...p,tags:e.target.value}))} style={inputSt}/>
+          <button onClick={saveEdit} style={actionBtn("#ffcc44")}>▶ SAVE CHANGES</button>
+        </>}
+      </Modal>
+      <Confirm open={!!confirm} message="Delete this journal entry?" onConfirm={()=>{dispatch({type:"DELETE_JOURNAL",id:confirm});setConfirm(null);}} onCancel={()=>setConfirm(null)}/>
+    </div>
+  );
+}
+
+// ─── PROFILE ──────────────────────────────────────────────────
+function Profile({ state,dispatch }) {
+  const p=state.profile;
+  const [name,setName]=useState(p.name||"Hunter");
+  const [avatar,setAvatar]=useState(p.avatar||"⚔️");
+  const [title,setTitle]=useState(p.title||"The Awakened");
+  const [accent,setAccent]=useState(p.accentColor||"#00d4ff");
+  const [customTitle,setCustomTitle]=useState("");
+  const [age,setAge]=useState(p.age||"");
+  const [sex,setSex]=useState(p.sex||"male");
+  const [weightKg,setWeightKg]=useState(p.weightKg||"");
+  const [heightCm,setHeightCm]=useState(p.heightCm||"");
+  const [bodyFatPct,setBodyFatPct]=useState(p.bodyFatPct||"");
+  const [fitnessGoal,setFitnessGoal]=useState(p.fitnessGoal||"general");
+  const [activityLevel,setActivityLevel]=useState(p.activityLevel||"moderate");
+  const [saved,setSaved]=useState(false);
+  const {rank,color:rankColor}=getRank(state.level);
+
+  const bmi=weightKg&&heightCm?(parseFloat(weightKg)/(Math.pow(parseFloat(heightCm)/100,2))).toFixed(1):null;
+  const bmiLabel=!bmi?"":[{v:18.5,l:"Underweight"},{v:25,l:"Normal"},{v:30,l:"Overweight"},{v:99,l:"Obese"}].find(b=>parseFloat(bmi)<b.v)?.l||"";
+  const bmiColor=bmi?({Underweight:"#4488ff",Normal:"#44dd88",Overweight:"#ffcc44",Obese:"#ff4466"}[bmiLabel]||"#7aaabb"):"#7aaabb";
+
+  // TDEE estimate
+  let tdee=null;
+  if(weightKg&&heightCm&&age){
+    const w=parseFloat(weightKg),h=parseFloat(heightCm),a=parseFloat(age);
+    const bmr=sex==="female"?(10*w+6.25*h-5*a-161):(10*w+6.25*h-5*a+5);
+    const actMult={sedentary:1.2,light:1.375,moderate:1.55,active:1.725,veryactive:1.9}[activityLevel]||1.55;
+    tdee=Math.round(bmr*actMult);
+  }
+
+  function save(){
+    dispatch({type:"UPDATE_PROFILE",updates:{name,avatar,title:customTitle||title,accentColor:accent,age,sex,weightKg,heightCm,bodyFatPct,fitnessGoal,activityLevel}});
+    setSaved(true);setTimeout(()=>setSaved(false),1600);
+  }
+
+  return (
+    <div>
+      {/* Preview */}
+      <div style={{ background:`linear-gradient(135deg,#040d1a,#071525)`,border:`1px solid ${accent}44`,borderRadius:14,padding:20,marginBottom:14,position:"relative",overflow:"hidden" }}>
+        <div style={{ position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,${accent}00,${accent},${accent}00)` }}/>
+        <div style={{ display:"flex",alignItems:"center",gap:16 }}>
+          <div style={{ width:70,height:70,borderRadius:"50%",background:`linear-gradient(135deg,#001a2e,#003055)`,border:`2px solid ${rankColor}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:30,boxShadow:`0 0 20px ${rankColor}55`,flexShrink:0 }}>{avatar}</div>
+          <div>
+            <div style={{ fontSize:10,letterSpacing:3,color:C.dim,marginBottom:1 }}>HUNTER PROFILE · PREVIEW</div>
+            <div style={{ fontSize:22,fontWeight:900,color:"#e8f4ff",fontFamily:"'Orbitron',monospace" }}>{name}</div>
+            <div style={{ fontSize:11,color:accent,opacity:.7,marginBottom:4 }}>{customTitle||title}</div>
+            <div style={{ display:"flex",gap:8,alignItems:"center",flexWrap:"wrap" }}>
+              <span style={{ background:rankColor,color:"#000",padding:"2px 9px",borderRadius:4,fontSize:11,fontWeight:900 }}>RANK {rank}</span>
+              <span style={{ color:accent,fontFamily:"monospace",fontSize:13 }}>Lv. {state.level}</span>
+              {age&&<span style={{ color:C.dim,fontSize:11 }}>Age {age}</span>}
+              {bmi&&<span style={{ color:bmiColor,fontSize:11 }}>BMI {bmi}</span>}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Identity */}
+      <Card color={accent} title="Identity" icon="👤">
+        <label style={labelSt}>Hunter Name</label>
+        <input value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" style={inputSt}/>
+        <label style={labelSt}>Avatar</label>
+        <div style={{ display:"flex",flexWrap:"wrap",gap:6,marginBottom:13 }}>
+          {AVATARS.map(a=><button key={a} onClick={()=>setAvatar(a)} style={{ ...btnBase,fontSize:22,padding:"6px 8px",background:avatar===a?`${accent}22`:"transparent",border:`1px solid ${avatar===a?accent:"#1a3040"}` }}>{a}</button>)}
+        </div>
+        <label style={labelSt}>Title</label>
+        <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:8 }}>
+          {TITLES.map(t=><button key={t} onClick={()=>{setTitle(t);setCustomTitle("");}} style={{ ...btnBase,padding:"4px 10px",fontSize:11,background:title===t&&!customTitle?`${accent}22`:"transparent",border:`1px solid ${title===t&&!customTitle?accent:"#1a3040"}`,color:title===t&&!customTitle?accent:C.muted }}>{t}</button>)}
+        </div>
+        <input value={customTitle} onChange={e=>setCustomTitle(e.target.value)} placeholder="Or type a custom title…" style={inputSt}/>
+        <label style={labelSt}>Accent Color</label>
+        <div style={{ display:"flex",gap:8,marginBottom:14,flexWrap:"wrap" }}>
+          {ACCENT_COLORS.map(c=><button key={c} onClick={()=>setAccent(c)} style={{ width:32,height:32,borderRadius:"50%",background:c,border:`2px solid ${accent===c?"#fff":"transparent"}`,cursor:"pointer",boxShadow:accent===c?`0 0 10px ${c}`:undefined }}/>)}
+        </div>
+      </Card>
+
+      {/* Body stats */}
+      <Card color="#44aaff" title="Body Stats" icon="🧬">
+        <div style={{ display:"flex",gap:10,marginBottom:0 }}>
+          <div style={{flex:1}}>
+            <label style={labelSt}>Age</label>
+            <input type="number" min={10} max={100} value={age} onChange={e=>setAge(e.target.value)} placeholder="25" style={inputSt}/>
+          </div>
+          <div style={{flex:1}}>
+            <label style={labelSt}>Sex</label>
+            <div style={{ display:"flex",gap:6,marginBottom:12 }}>
+              {["male","female"].map(s=><button key={s} onClick={()=>setSex(s)} style={{ ...btnBase,flex:1,padding:"9px",background:sex===s?"#44aaff33":"transparent",border:`1px solid ${sex===s?"#44aaff":"#1a3040"}`,color:sex===s?"#88ccff":"#3a6070",fontSize:12 }}>{s==="male"?"♂ Male":"♀ Female"}</button>)}
+            </div>
+          </div>
+        </div>
+        <div style={{ display:"flex",gap:10 }}>
+          <div style={{flex:1}}>
+            <label style={labelSt}>Weight (kg)</label>
+            <input type="number" min={30} max={300} value={weightKg} onChange={e=>setWeightKg(e.target.value)} placeholder="75" style={inputSt}/>
+          </div>
+          <div style={{flex:1}}>
+            <label style={labelSt}>Height (cm)</label>
+            <input type="number" min={100} max={250} value={heightCm} onChange={e=>setHeightCm(e.target.value)} placeholder="175" style={inputSt}/>
+          </div>
+          <div style={{flex:1}}>
+            <label style={labelSt}>Body Fat %</label>
+            <input type="number" min={3} max={60} value={bodyFatPct} onChange={e=>setBodyFatPct(e.target.value)} placeholder="18" style={inputSt}/>
+          </div>
+        </div>
+
+        {/* Derived stats */}
+        {(bmi||tdee)&&(
+          <div style={{ display:"flex",gap:10,padding:"12px 0",borderTop:`1px solid ${C.border}`,marginTop:4 }}>
+            {bmi&&(
+              <div style={{ flex:1,background:"#06111e",borderRadius:8,padding:"10px 12px",border:`1px solid ${bmiColor}22` }}>
+                <div style={{ fontSize:22,color:bmiColor,fontFamily:"monospace",fontWeight:900 }}>{bmi}</div>
+                <div style={{ fontSize:9,letterSpacing:2,color:C.dim }}>BMI</div>
+                <div style={{ fontSize:11,color:bmiColor,marginTop:2 }}>{bmiLabel}</div>
+              </div>
+            )}
+            {tdee&&(
+              <div style={{ flex:1,background:"#06111e",borderRadius:8,padding:"10px 12px",border:"1px solid #ffcc4422" }}>
+                <div style={{ fontSize:22,color:"#ffcc44",fontFamily:"monospace",fontWeight:900 }}>{tdee}</div>
+                <div style={{ fontSize:9,letterSpacing:2,color:C.dim }}>TDEE (kcal)</div>
+                <div style={{ fontSize:11,color:C.muted,marginTop:2 }}>daily estimate</div>
+              </div>
+            )}
+            {bodyFatPct&&weightKg&&(
+              <div style={{ flex:1,background:"#06111e",borderRadius:8,padding:"10px 12px",border:"1px solid #44dd8822" }}>
+                <div style={{ fontSize:22,color:"#44dd88",fontFamily:"monospace",fontWeight:900 }}>{Math.round(parseFloat(weightKg)*(1-parseFloat(bodyFatPct)/100))}</div>
+                <div style={{ fontSize:9,letterSpacing:2,color:C.dim }}>LEAN MASS (kg)</div>
+              </div>
+            )}
+          </div>
+        )}
+
+        <label style={labelSt}>Activity Level</label>
+        <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+          {[["sedentary","Sedentary"],["light","Light"],["moderate","Moderate"],["active","Active"],["veryactive","Very Active"]].map(([v,l])=>(
+            <button key={v} onClick={()=>setActivityLevel(v)} style={{ ...btnBase,padding:"5px 10px",fontSize:11,background:activityLevel===v?"#44aaff33":"transparent",border:`1px solid ${activityLevel===v?"#44aaff":"#1a3040"}`,color:activityLevel===v?"#88ccff":"#3a6070" }}>{l}</button>
+          ))}
+        </div>
+
+        <label style={labelSt}>Primary Goal</label>
+        <div style={{ display:"flex",flexWrap:"wrap",gap:5,marginBottom:12 }}>
+          {[["general","General Health"],["strength","Strength"],["muscle","Muscle Gain"],["fat_loss","Fat Loss"],["endurance","Endurance"],["sport","Sport Perf."]].map(([v,l])=>(
+            <button key={v} onClick={()=>setFitnessGoal(v)} style={{ ...btnBase,padding:"5px 10px",fontSize:11,background:fitnessGoal===v?"#44aaff33":"transparent",border:`1px solid ${fitnessGoal===v?"#44aaff":"#1a3040"}`,color:fitnessGoal===v?"#88ccff":"#3a6070" }}>{l}</button>
+          ))}
+        </div>
+      </Card>
+
+      <button onClick={save} style={actionBtn(accent)}>{saved?"✓ PROFILE SAVED!":"▶ SAVE PROFILE"}</button>
+
+      {/* Lifetime stats */}
+      <Card color={accent} title="Lifetime Stats" icon="📈" style={{marginTop:14}}>
+        {[
+          {l:"Total XP",         v:state.xp,                                           c:accent},
+          {l:"Current Level",    v:`Lv. ${state.level}`,                               c:rankColor},
+          {l:"Workouts Logged",  v:state.workouts.length,                              c:"#ff6644"},
+          {l:"Total Min Trained",v:state.workouts.reduce((a,w)=>a+w.duration,0),       c:"#ff8844"},
+          {l:"Sleep Entries",    v:state.sleep.length,                                 c:"#8866ff"},
+          {l:"Avg Sleep",        v:state.sleep.length?(state.sleep.reduce((a,s)=>a+s.hours,0)/state.sleep.length).toFixed(1)+"h":"—", c:"#aa77ff"},
+          {l:"Journal Entries",  v:state.journal.length,                               c:"#ffcc44"},
+          {l:"Best Streak",      v:Math.max(0,...state.habits.map(h=>h.streak))+" days",c:"#44dd88"},
+        ].map(s=>(
+          <div key={s.l} style={{ display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:`1px solid ${C.border}` }}>
+            <span style={{ fontSize:12,color:C.dim }}>{s.l}</span>
+            <span style={{ fontSize:13,color:s.c,fontFamily:"monospace",fontWeight:700 }}>{s.v}</span>
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}
+
+// ─── RANKING ──────────────────────────────────────────────────
+function Ranking({ state,dispatch }) {
+  const p=state.profile;
+  const pb=p.pb||{};
+  const age=parseInt(p.age)||25;
+  const weightKg=parseFloat(p.weightKg)||75;
+  const sex=p.sex||"male";
+  const accent=p.accentColor||"#00d4ff";
+  const [editing,setEditing]=useState(false);
+  const [draft,setDraft]=useState({ ...pb });
+
+  const benchmarks=getAgeBenchmarks(age,weightKg,sex);
+
+  // Map PB fields to benchmark keys
+  const pbMap=[
+    { key:"benchKg",     label:"Bench Press",    unit:"kg",   benchKey:"Bench Press 1RM (kg)",  higherBetter:true  },
+    { key:"squatKg",     label:"Squat",           unit:"kg",   benchKey:"Squat 1RM (kg)",         higherBetter:true  },
+    { key:"deadliftKg",  label:"Deadlift",        unit:"kg",   benchKey:"Deadlift 1RM (kg)",      higherBetter:true  },
+    { key:"pullups",     label:"Pull-ups",        unit:"reps", benchKey:"Pull-ups (reps)",        higherBetter:true  },
+    { key:"pushups",     label:"Push-ups",        unit:"reps", benchKey:"Push-ups (reps)",        higherBetter:true  },
+    { key:"mileTime",    label:"Mile Time",       unit:"mm:ss",benchKey:"Mile Time (min)",        higherBetter:false },
+    { key:"vo2max",      label:"VO2 Max",         unit:"",     benchKey:"VO2 Max",                higherBetter:true  },
+    { key:"plankSec",    label:"Plank Hold",      unit:"sec",  benchKey:"Plank (sec)",            higherBetter:true  },
+  ];
+
+  // Overall score
+  const scores=pbMap.map(m=>{
+    const userRaw=pb[m.key];
+    if(!userRaw) return null;
+    const avgRaw=benchmarks[m.benchKey];
+    let userVal=parseFloat(userRaw);
+    let avgVal=typeof avgRaw==="string"? (() => { const p=avgRaw.split(":"); return parseInt(p[0])*60+parseInt(p[1]); })() : parseFloat(avgRaw);
+    if(m.key==="mileTime") userVal=mileTimeToSec(userRaw);
+    const result=getPercentile(userVal,avgVal,m.higherBetter);
+    return result;
+  }).filter(Boolean);
+
+  const rankCounts={S:0,A:0,B:0,C:0,D:0,E:0};
+  scores.forEach(s=>rankCounts[s.rank]=(rankCounts[s.rank]||0)+1);
+  const dominantRank=["S","A","B","C","D","E"].find(r=>rankCounts[r]>0)||"E";
+  const dominantColor=scores.find(s=>s.rank===dominantRank)?.color||"#aaaaaa";
+  const avgPct=scores.length?Math.round(scores.reduce((a,s)=>a+s.pct,0)/scores.length):null;
+
+  function savePBs(){
+    dispatch({type:"UPDATE_PB",updates:draft});
+    setEditing(false);
+  }
+
+  const needsProfile=!p.age||!p.weightKg;
+
+  return (
+    <div>
+      {/* Overall rank card */}
+      <div style={{ background:`linear-gradient(135deg,#040d1a,#071525)`,border:`1px solid ${dominantColor}44`,borderRadius:14,padding:20,marginBottom:14,position:"relative",overflow:"hidden" }}>
+        <div style={{ position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,${dominantColor}00,${dominantColor},${dominantColor}00)` }}/>
+        <div style={{ position:"absolute",top:-20,right:-20,width:120,height:120,background:`radial-gradient(circle,${dominantColor}15,transparent 70%)`,pointerEvents:"none" }}/>
+        <div style={{ fontSize:10,letterSpacing:3,color:C.dim,marginBottom:8 }}>PERFORMANCE RANKING · AGE {age} · {sex==="female"?"FEMALE":"MALE"}</div>
+        {needsProfile?(
+          <div style={{ color:C.muted,fontSize:13 }}>Set your age and weight in the Profile tab to enable ranking.</div>
+        ):(
+          <div style={{ display:"flex",alignItems:"center",gap:20 }}>
+            <div style={{ textAlign:"center" }}>
+              <div style={{ fontSize:64,fontFamily:"'Orbitron',monospace",fontWeight:900,color:dominantColor,lineHeight:1,textShadow:`0 0 30px ${dominantColor}66` }}>{dominantRank}</div>
+              <div style={{ fontSize:9,letterSpacing:3,color:C.dim,marginTop:4 }}>OVERALL</div>
+            </div>
+            <div style={{ flex:1 }}>
+              {avgPct!==null&&(
+                <div style={{ marginBottom:10 }}>
+                  <div style={{ display:"flex",justifyContent:"space-between",marginBottom:4 }}>
+                    <span style={{ fontSize:10,letterSpacing:2,color:C.dim }}>PERFORMANCE SCORE</span>
+                    <span style={{ fontSize:12,color:dominantColor,fontFamily:"monospace",fontWeight:700 }}>Top {100-avgPct}%</span>
+                  </div>
+                  <div style={{ background:"#0a1a20",height:8,borderRadius:4,overflow:"hidden",border:`1px solid ${dominantColor}22` }}>
+                    <div style={{ height:"100%",width:`${avgPct}%`,background:`linear-gradient(90deg,${dominantColor}66,${dominantColor})`,boxShadow:`0 0 10px ${dominantColor}88`,borderRadius:4,transition:"width 1s" }}/>
+                  </div>
+                </div>
+              )}
+              <div style={{ display:"flex",gap:6,flexWrap:"wrap" }}>
+                {Object.entries(rankCounts).filter(([,v])=>v>0).map(([r,v])=>{
+                  const rc=getPercentile(1.5,1,true);// hack to get A color
+                  const rColor=({S:"#ff3355",A:"#ff9900",B:"#aa44ff",C:"#4499ff",D:"#44ddaa",E:"#aaaaaa"})[r];
+                  return <span key={r} style={{ background:`${rColor}22`,border:`1px solid ${rColor}44`,borderRadius:6,padding:"3px 10px",color:rColor,fontSize:12,fontWeight:700 }}>{v}× {r}</span>;
+                })}
+              </div>
+              {!scores.length&&<div style={{ color:C.muted,fontSize:12 }}>Log your personal bests below to get ranked.</div>}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* PB entry */}
+      <Card color="#ffcc44" title="Personal Bests" icon="🏅">
+        <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12 }}>
+          <span style={{ fontSize:11,color:C.dim }}>vs. avg {age}yr {sex} · {weightKg}kg</span>
+          <button onClick={()=>setEditing(v=>!v)} style={ghostBtn("#ffcc44")}>{editing?"✓ Done Editing":"✎ Edit PBs"}</button>
+        </div>
+
+        {editing&&(
+          <div style={{ background:"#06111e",border:"1px solid #ffcc4422",borderRadius:10,padding:14,marginBottom:14 }}>
+            <div style={{ fontSize:10,letterSpacing:2,color:"#ffcc44",marginBottom:10 }}>ENTER YOUR PERSONAL BESTS</div>
+            <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:8 }}>
+              {pbMap.map(m=>(
+                <div key={m.key}>
+                  <label style={{ ...labelSt,marginBottom:3 }}>{m.label} {m.unit&&`(${m.unit})`}</label>
+                  <input type={m.key==="mileTime"?"text":"number"} min={0} placeholder={m.key==="mileTime"?"mm:ss e.g. 8:30":benchmarks[m.benchKey]?.toString()} value={draft[m.key]||""} onChange={e=>setDraft(d=>({...d,[m.key]:e.target.value}))} style={{ ...inputSt,marginBottom:0,padding:"7px 10px",fontSize:12 }}/>
+                </div>
+              ))}
+            </div>
+            <button onClick={savePBs} style={{ ...actionBtn("#ffcc44"),marginTop:12 }}>▶ SAVE PERSONAL BESTS</button>
+          </div>
+        )}
+
+        {/* Comparison rows */}
+        {pbMap.map(m=>{
+          const userRaw=pb[m.key];
+          const avgRaw=benchmarks[m.benchKey];
+          let userVal=parseFloat(userRaw);
+          let avgNum=typeof avgRaw==="string"?(()=>{const pts=avgRaw.split(":");return parseInt(pts[0])*60+parseInt(pts[1]);})():parseFloat(avgRaw);
+          if(m.key==="mileTime"&&userRaw) userVal=mileTimeToSec(userRaw);
+          const result=userRaw?getPercentile(userVal,avgNum,m.higherBetter):null;
+          const pct=result?Math.min(100,userVal/avgNum*(m.higherBetter?100:100)):null;
+          const barPct=result?(m.higherBetter?Math.min(100,(userVal/avgNum)*50):Math.min(100,(avgNum/userVal)*50)):0;
+
+          return (
+            <div key={m.key} style={{ marginBottom:14,paddingBottom:14,borderBottom:`1px solid ${C.border}` }}>
+              <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6 }}>
+                <div>
+                  <span style={{ fontSize:13,color:C.text,fontWeight:600 }}>{m.label}</span>
+                  {result&&<span style={{ fontSize:10,marginLeft:8,padding:"1px 6px",borderRadius:4,background:`${result.color}22`,border:`1px solid ${result.color}44`,color:result.color }}>{result.rank} · {result.label}</span>}
+                </div>
+                <div style={{ textAlign:"right" }}>
+                  <div style={{ fontSize:14,color:result?result.color:C.muted,fontFamily:"monospace",fontWeight:700 }}>
+                    {userRaw?`${m.key==="mileTime"?userRaw:userRaw}${m.unit&&m.unit!=="mm:ss"?" "+m.unit:""}`:"-"}
+                  </div>
+                  <div style={{ fontSize:10,color:C.muted }}>avg: {avgRaw}{typeof avgRaw==="number"&&m.unit&&m.unit!=="mm:ss"?" "+m.unit:""}</div>
+                </div>
+              </div>
+              {/* Comparison bar */}
+              <div style={{ position:"relative",height:20,background:"#0a1a20",borderRadius:10,overflow:"hidden",border:`1px solid ${C.border}` }}>
+                {/* Avg marker at 50% */}
+                <div style={{ position:"absolute",left:"50%",top:0,bottom:0,width:2,background:"#ffffff22",zIndex:2 }}/>
+                <div style={{ position:"absolute",left:0,top:0,bottom:0,width:`${result?Math.min(100,barPct+50):50}%`,background:result?`linear-gradient(90deg,${result.color}44,${result.color}88)`:C.muted,borderRadius:10,transition:"width 1s" }}/>
+                <div style={{ position:"absolute",inset:0,display:"flex",justifyContent:"space-between",alignItems:"center",padding:"0 8px" }}>
+                  <span style={{ fontSize:9,color:C.muted }}>below avg</span>
+                  <span style={{ fontSize:9,color:C.muted }}>above avg</span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Age-group benchmarks table */}
+        <div style={{ borderTop:`1px solid ${C.border}`,paddingTop:12,marginTop:4 }}>
+          <div style={{ fontSize:10,letterSpacing:2,color:C.dim,marginBottom:10 }}>AGE GROUP AVERAGES (Reference)</div>
+          {Object.entries(benchmarks).map(([k,v])=>(
+            <div key={k} style={{ display:"flex",justifyContent:"space-between",padding:"6px 0",borderBottom:`1px solid ${C.border}33` }}>
+              <span style={{ fontSize:11,color:C.muted }}>{k}</span>
+              <span style={{ fontSize:11,color:C.dim,fontFamily:"monospace" }}>{v}{typeof v==="number"&&k.includes("kg")?" kg":typeof v==="number"&&k.includes("reps")?" reps":typeof v==="number"&&k==="VO2 Max"?" ml/kg/min":typeof v==="number"&&k.includes("sec")?" sec":""}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Rank guide */}
+      <Card color="#ffcc44" title="Rank Guide" icon="📖">
+        {[
+          {r:"S",c:"#ff3355",pct:"Top 1%",  desc:"Elite athlete level"},
+          {r:"A",c:"#ff9900",pct:"Top 5%",  desc:"Advanced / competitive"},
+          {r:"B",c:"#aa44ff",pct:"Top 15%", desc:"Above average"},
+          {r:"C",c:"#4499ff",pct:"Top 40%", desc:"Average adult"},
+          {r:"D",c:"#44ddaa",pct:"Top 65%", desc:"Below average"},
+          {r:"E",c:"#aaaaaa",pct:"Bottom",  desc:"Beginner"},
+        ].map(x=>(
+          <div key={x.r} style={{ display:"flex",alignItems:"center",gap:12,padding:"8px 0",borderBottom:`1px solid ${C.border}33` }}>
+            <span style={{ width:28,height:28,borderRadius:6,background:`${x.c}22`,border:`1px solid ${x.c}66`,display:"flex",alignItems:"center",justifyContent:"center",color:x.c,fontFamily:"monospace",fontWeight:900,fontSize:14,flexShrink:0 }}>{x.r}</span>
+            <div>
+              <div style={{ fontSize:12,color:C.text }}>{x.desc}</div>
+              <div style={{ fontSize:10,color:C.muted }}>{x.pct}</div>
+            </div>
+          </div>
+        ))}
+        <div style={{ marginTop:10,fontSize:10,color:C.muted,lineHeight:1.6 }}>
+          Benchmarks are based on population medians for untrained adults at your age and sex, adjusted for bodyweight on barbell lifts.
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+// ─── ROOT APP ─────────────────────────────────────────────────
+export default function App() {
+  const [state,setRaw]=useState(()=>loadState());
+  const [tab,setTab]=useState(0);
+  const [levelUp,setLvlUp]=useState(0);
+  const [notif,setNotif]=useState(null);
+  const prevLevel=useRef(state.level);
+  const notifTimer=useRef(null);
+
+  function showNotif(msg){if(notifTimer.current)clearTimeout(notifTimer.current);setNotif(msg);notifTimer.current=setTimeout(()=>setNotif(null),2600);}
+
+  function dispatch(action){
+    const next=reducer(state,action);
+    if(next.level>prevLevel.current){setLvlUp(x=>x+1);showNotif(`⬆ LEVEL UP! Now Level ${next.level}!`);prevLevel.current=next.level;}
+    else{const g=next.xp-state.xp;if(g>0)showNotif(`+${g} XP`);}
+    setRaw(next); saveState(next);
+  }
+
+  const accent=state.profile?.accentColor||"#00d4ff";
+
+  return (
+    <div style={{ minHeight:"100vh",background:C.bg,color:C.text,paddingBottom:90,fontFamily:"'Rajdhani','Orbitron',sans-serif" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap');
+        *{box-sizing:border-box;}
+        input,textarea,select{font-family:inherit;}
+        input[type=range]{cursor:pointer;}
+        @keyframes particleFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx,0px),var(--ty,-120px)) scale(0);opacity:0}}
+        @keyframes slideIn{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+        ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#020a14}::-webkit-scrollbar-thumb{background:#0d2d3a;border-radius:2px}
+        textarea:focus,input:focus{border-color:#1d4a60!important;box-shadow:0 0 0 2px #00d4ff11}
+      `}</style>
+
+      <Particles trigger={levelUp} color={accent}/>
+
+      {notif&&(
+        <div style={{ position:"fixed",top:68,left:"50%",zIndex:9997,background:"linear-gradient(135deg,#040d1a,#071525)",border:`1px solid ${accent}66`,borderRadius:8,padding:"8px 20px",color:accent,fontSize:13,fontWeight:700,letterSpacing:2,boxShadow:`0 0 28px ${accent}33`,animation:"slideIn .3s ease",whiteSpace:"nowrap" }}>
+          {notif}
+        </div>
+      )}
+
+      <div style={{ background:"#020a14ee",borderBottom:`1px solid ${accent}18`,padding:"13px 18px 11px",position:"sticky",top:0,zIndex:100,backdropFilter:"blur(12px)" }}>
+        <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",maxWidth:560,margin:"0 auto" }}>
+          <div>
+            <div style={{ fontSize:8,letterSpacing:4,color:`${accent}77`,marginBottom:1 }}>SYSTEM INTERFACE v4.0</div>
+            <div style={{ fontSize:21,fontFamily:"'Orbitron',monospace",fontWeight:900,color:accent,letterSpacing:3 }}>ARISE</div>
+          </div>
+          <div style={{ textAlign:"right" }}>
+            <div style={{ fontSize:12,color:C.dim,fontFamily:"monospace" }}>{state.profile?.name||"PLAYER"} · Lv.{state.level}</div>
+            <div style={{ fontSize:10,color:`${accent}55`,fontFamily:"monospace" }}>{state.xp} XP total</div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth:560,margin:"0 auto",padding:"16px 13px" }}>
+        {tab===0&&<Dashboard state={state} onTabChange={setTab}/>}
+        {tab===1&&<Sleep     state={state} dispatch={dispatch}/>}
+        {tab===2&&<Workout   state={state} dispatch={dispatch}/>}
+        {tab===3&&<Habits    state={state} dispatch={dispatch}/>}
+        {tab===4&&<Journal   state={state} dispatch={dispatch}/>}
+        {tab===5&&<Profile   state={state} dispatch={dispatch}/>}
+        {tab===6&&<Ranking   state={state} dispatch={dispatch}/>}
+      </div>
+
+      <div style={{ position:"fixed",bottom:0,left:0,right:0,padding:"6px 4px 16px",display:"flex",justifyContent:"center",background:`linear-gradient(transparent,${C.bg} 40%)` }}>
+        <div style={{ display:"flex",gap:1,background:C.card,border:`1px solid ${accent}18`,borderRadius:16,padding:4,boxShadow:"0 0 40px #00000099" }}>
+          {TABS.map((t,i)=>(
+            <button key={t} onClick={()=>setTab(i)} style={{ background:tab===i?`${accent}18`:"transparent",border:tab===i?`1px solid ${accent}44`:"1px solid transparent",borderRadius:10,padding:"5px 8px",cursor:"pointer",color:tab===i?accent:C.muted,fontSize:8,letterSpacing:.3,transition:"all .18s",minWidth:44 }}>
+              <div style={{ fontSize:15,marginBottom:1 }}>{TAB_ICONS[i]}</div>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+<script>
+// ── Service Worker ──────────────────────────────────────────
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js")
+      .then(reg => console.log("SW registered:", reg.scope))
+      .catch(err => console.log("SW failed:", err));
+  });
+}
+
+// ── Platform detection ──────────────────────────────────────
+function detectPlatform() {
+  const ua = navigator.userAgent.toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return "iphone";
+  if (/android/.test(ua)) return "android";
+  return "desktop";
+}
+
+// ── Install prompt ──────────────────────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show the instant install button
+  const p = detectPlatform();
+  if (p === "android") {
+    document.getElementById("chrome-install-btn").style.display = "block";
+  } else {
+    document.getElementById("desktop-install-btn").style.display = "block";
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  document.getElementById("install-overlay").classList.remove("show");
+  document.getElementById("install-pill").classList.remove("show");
+});
+
+async function triggerInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  if (outcome === "accepted") {
+    document.getElementById("install-overlay").classList.remove("show");
+  }
+}
+
+function showPlatform(p) {
+  ["android","iphone","desktop"].forEach(id => {
+    document.getElementById("steps-" + id).style.display = id === p ? "block" : "none";
+    document.getElementById("tab-" + id).classList.toggle("active", id === p);
+  });
+}
+
+function showInstallOverlay() {
+  document.getElementById("install-overlay").classList.add("show");
+  document.getElementById("install-pill").classList.remove("show");
+  showPlatform(detectPlatform());
+}
+
+function dismissInstall() {
+  document.getElementById("install-overlay").classList.remove("show");
+  // Show pill so they can come back to it
+  if (!window.matchMedia("(display-mode: standalone)").matches) {
+    document.getElementById("install-pill").classList.add("show");
+  }
+  localStorage.setItem("arise_overlay_seen", "1");
+}
+
+// ── Auto-show overlay on first visit ───────────────────────
+window.addEventListener("load", () => {
+  // Don't show if already installed as PWA
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;
+
+  if (isStandalone) return;
+
+  const seen = localStorage.getItem("arise_overlay_seen");
+  if (!seen) {
+    setTimeout(() => {
+      showInstallOverlay();
+    }, 1200);
+  } else {
+    // Show the pill instead
+    setTimeout(() => {
+      document.getElementById("install-pill").classList.add("show");
+    }, 2000);
+  }
+});
+</script>
+</body>
+</html>
